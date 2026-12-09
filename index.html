@@ -297,6 +297,16 @@ function prepNext(){
   var n=q[qi+1];if(!n||!BP()){prepId=null;return}
   try{BP().mute();BP().cueVideoById(n[0]);prepId=n[0]}catch(e){prepId=null}
 }
+function fadeOutDeck(pl,ms){
+  var v0=userVol();try{v0=pl.getVolume()}catch(e){}
+  if(!v0||v0<=1){try{pl.stopVideo()}catch(e){}return}
+  var t0=Date.now();
+  var iv=setInterval(function(){
+    var k=1-Math.min(1,(Date.now()-t0)/ms);
+    try{pl.setVolume(Math.round(v0*k))}catch(e){}
+    if(k<=0){clearInterval(iv);try{pl.stopVideo()}catch(e){}}
+  },70);
+}
 function cancelXf(){if(!xf)return;xf=false;try{BP().pauseVideo();BP().mute()}catch(e){}}
 function xfade(){
   if(xf||!BP())return;
@@ -344,7 +354,7 @@ function playIndex(i){
   var instant=false;
   if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()){
     try{var old=AP();dk=1-dk;player=PL[dk];deckVis();
-      try{old.stopVideo()}catch(x){}
+      fadeOutDeck(old,900);
       player.unMute();setVol(0);player.playVideo();prepId=null;instant=true;
       $('st').textContent='';}catch(e){instant=false;dk=1-dk;player=PL[dk];deckVis()}
   }
