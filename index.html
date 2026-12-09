@@ -187,8 +187,12 @@ function pickSong(c){
     if(sc>bs){bs=sc;best=s}});
   return best;
 }
+var lastDP=null;
 function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bifată. Bifează cel puțin una ca să pornească muzica.'}catch(e){}return}
-  var n=0;while(q.length<qi+12&&n++<40){var s=pickSong(CLOCK[dpart()][clk++%16]);if(!s)break;q.push(s)}
+  var dp=dpart();
+  if(lastDP&&lastDP!==dp&&q.length>qi+1){q.length=qi+1}
+  lastDP=dp;
+  var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(CLOCK[dpart()][clk++%16]);if(!s)break;q.push(s)}
   if(q.length>80&&qi>40){q.splice(0,30);qi-=30}}
 function resetQ(){q=[];qi=-1;clk=0;fill()}
 function showNext(){var h='',n=0,pp=pi,i=qi+1,L={ident:'Jingle',fact:'Știați că?',spot:'Mesaj de sărbători',link:'La microfon',news:'Buletin de la Polul Nord',horo:'Horoscop de sărbători',sport:'Direct de la masă',ad:'Reclamă',corr:'Corespondentul nostru'};while(n<9&&i<q.length){var CPP=CP();var k=CPP[pp%CPP.length];pp++;if(k=='track'){var s=q[i++];h+='<li><b>'+esc(s[2])+'</b> · '+esc(s[1])+'</li>';n++}else if(ann()){h+='<li style="color:#e8b95a">🔔 '+L[k]+'</li>';n++}}$('nextl').innerHTML=h||'<li>—</li>'}
