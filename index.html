@@ -210,7 +210,13 @@ async function sayKeys(keys,txt){
     if(skipV)return;
     var r=await playClip(keys[i]);
     if(!r){if(!ok){await say(txt)}return}
-    ok=true;await sleep(120)}}
+    ok=true;
+    var nx=keys[i+1]||'',g=260;
+    if(/^i\d+$/.test(nx))g=430;
+    else if(/^r\d+$/.test(nx))g=380;
+    else if(/^[oi]\d+$/.test(keys[i]))g=170;
+    if(i===keys.length-1)g=0;
+    if(g)await sleep(g)}}
 function cdKeys(){var k=daysLeft();return k==0?['d0']:k>40?['dfar']:['mai','n'+k,'pana']}
 function keysFor(txt,kd){var K=TK[txt];if(!K)return null;return K.map(function(x){return x=='N'?'n'+kd:x})}
 var MUS={"ad0":1,"ad1":1,"ad10":1,"ad11":1,"ad2":1,"ad3":1,"ad4":1,"ad5":1,"ad6":1,"ad7":1,"ad8":1,"ad9":1,"gd0":1,"gd1":1,"gd2":1,"gd3":1,"gd4":1,"gd5":1,"gd6":1,"gd7":1,"gd8":1,"gd9":1,"ge0":1,"ge1":1,"ge2":1,"ge3":1,"ge4":1,"ge5":1,"ge6":1,"ge7":1,"ge8":1,"ge9":1,"gm0":1,"gm1":1,"gm2":1,"gm3":1,"gm4":1,"gm5":1,"gm6":1,"gm7":1,"gm8":1,"gm9":1,"gn0":1,"gn1":1,"gn2":1,"gn3":1,"gn4":1,"gn5":1,"gn6":1,"gn7":1,"gn8":1,"gn9":1,"j0":1,"j1":1,"j10":1,"j11":1,"j12":1,"j13":1,"j14":1,"j15":1,"j16":1,"j17":1,"j18":1,"j19":1,"j2":1,"j20":1,"j21":1,"j22":1,"j23":1,"j24":1,"j25":1,"j26":1,"j27":1,"j28":1,"j29":1,"j3":1,"j30":1,"j31":1,"j32":1,"j33":1,"j34":1,"j4":1,"j5":1,"j6":1,"j7":1,"j8":1,"j9":1,"jf0":1,"jf1":1,"jf10":1,"jf11":1,"jf12":1,"jf13":1,"jf14":1,"jf15":1,"jf16":1,"jf17":1,"jf18":1,"jf19":1,"jf2":1,"jf20":1,"jf21":1,"jf22":1,"jf23":1,"jf3":1,"jf4":1,"jf5":1,"jf6":1,"jf7":1,"jf8":1,"jf9":1,"qd0":1,"qd1":1,"qd2":1,"qd3":1,"qd4":1,"qd5":1,"qe0":1,"qe1":1,"qe2":1,"qe3":1,"qe4":1,"qe5":1,"qm0":1,"qm1":1,"qm2":1,"qm3":1,"qm4":1,"qm5":1,"qn0":1,"qn1":1,"qn2":1,"qn3":1,"qn4":1,"qn5":1};
@@ -218,7 +224,7 @@ async function announce(kind,txt,keys,nb){
   skipV=false;$('kind').textContent=kind;$('np').textContent=kind;$('art').textContent=txt;$('st').textContent='';$('bar').style.width='0';$('t1').textContent='';$('t2').textContent='';
   if(keys&&keys.length){try{await Promise.race([Promise.all(keys.map(function(k){return pre(k).then(function(u){vurl[k]=u})})),sleep(4000)])}catch(e){}}
   if(!running)return;
-  if(nb||(keys&&keys.length===1&&MUS[keys[0]])){await sleep(250)}else{await sleep(sting())}if(keys)await sayKeys(keys,txt);else await say(txt);await sleep(500)}
+  if(nb||(keys&&keys.length===1&&MUS[keys[0]])){await sleep(420)}else{await sleep(sting()+260)}if(keys)await sayKeys(keys,txt);else await say(txt);await sleep(750)}
 /* ---- player ---- */
 var tag=document.createElement('script');tag.onerror=function(){$('st').textContent='Nu pot încărca playerul YouTube. Verifică internetul și reîncarcă pagina.'};tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
 window.onYouTubeIframeAPIReady=function(){
@@ -301,7 +307,7 @@ function tick(){
   if(!running||!cur||!player||busy)return;
   var t=0,d=0;try{t=player.getCurrentTime();d=player.getDuration()}catch(e){}
   if(d>0){$('bar').style.width=Math.min(100,t/d*100)+'%';$('t1').textContent=fmt(t);$('t2').textContent=fmt(d)}
-  if(!ovrDone&&ann()&&d>25&&(d-t)<=7.5&&(d-t)>1.2&&CP()[pi%CP().length]!=='track'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
+  if(!ovrDone&&ann()&&d>25&&(d-t)<=7.5&&(d-t)>1.2&&CP()[pi%CP().length]==='link'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
   var f=1;if(t<1.2)f=Math.min(f,t/1.2);if(d>0&&d-t<1.5)f=Math.min(f,Math.max(0,(d-t)/1.5));
   if(Math.abs(f-fadeVol)>.02||f===1&&fadeVol!==1){fadeVol=f;setVol(userVol()*f)}
 }
