@@ -65,9 +65,10 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
     <label><input type="checkbox" id="an" checked> Jingle-uri și mesaje</label>
     <label><input type="checkbox" id="vc" checked> Voce</label>
     <label><input type="checkbox" id="wl" checked> Ecran aprins</label>
+    <label><input type="checkbox" id="xf" checked> Trecere lină</label>
   </div>
   <div class="row" id="vinfo" style="margin-top:6px;font-size:12px"></div>
-  <div class="pl"><div id="yt"></div></div>
+  <div class="pl" style="position:relative"><div id="yt" style="position:absolute;inset:0"></div><div id="yt2" style="position:absolute;inset:0;opacity:0;pointer-events:none"></div></div>
 </div>
 <div class="card">
   <h2>Urmează</h2>
@@ -277,11 +278,58 @@ async function announce(kind,txt,keys,nb){
   if(nb||(keys&&keys.length===1&&MUS[keys[0]])){await sleep(420)}else{await sleep(sting()+260)}if(keys)await sayKeys(keys,txt);else await say(txt);await sleep(750)}
 /* ---- player ---- */
 var tag=document.createElement('script');tag.onerror=function(){$('st').textContent='Nu pot încărca playerul YouTube. Verifică internetul și reîncarcă pagina.'};tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+var PL=[null,null],dk=0,rdy=0,xf=false,prepId=null;
+function AP(){return PL[dk]}
+function BP(){return PL[1-dk]}
 window.onYouTubeIframeAPIReady=function(){
   var pv={playsinline:1,rel:0,controls:1,iv_load_policy:3};
   if(location.origin&&location.origin!='null')pv.origin=location.origin;
-  player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:pv,events:{onReady:function(){ready=true;$('st').textContent='Gata de pornire.'},onStateChange:onState,onError:onErr}});
+  function mk(id,ix){return new YT.Player(id,{width:'100%',height:'100%',playerVars:pv,events:{
+    onReady:function(){rdy++;if(rdy>=1&&ix===0){player=PL[0];ready=true;$('st').textContent='Gata de pornire.'}},
+    onStateChange:function(e){if(ix===dk)onState(e)},
+    onError:function(e){if(ix===dk)onErr(e)}}})}
+  PL[0]=mk('yt',0);PL[1]=mk('yt2',1);player=PL[0];
 };
+function deckVis(){try{$('yt').style.opacity=dk===0?1:0;$('yt').style.pointerEvents=dk===0?'auto':'none';
+  $('yt2').style.opacity=dk===1?1:0;$('yt2').style.pointerEvents=dk===1?'auto':'none'}catch(e){}}
+function prepNext(){
+  if(!$('xf')||!$('xf').checked)return;
+  var n=q[qi+1];if(!n||!BP()){prepId=null;return}
+  try{BP().mute();BP().cueVideoById(n[0]);prepId=n[0]}catch(e){prepId=null}
+}
+function cancelXf(){if(!xf)return;xf=false;try{BP().pauseVideo();BP().mute()}catch(e){}}
+function xfade(){
+  if(xf||!BP())return;
+  var b=BP(),a=AP(),uv=userVol(),t0=Date.now(),started=false;
+  xf=true;
+  try{b.unMute();b.setVolume(0);b.playVideo()}catch(e){xf=false;return}
+  var iv=setInterval(function(){
+    if(!xf||!running){clearInterval(iv);return}
+    var st=-1;try{st=b.getPlayerState()}catch(e){}
+    if(st===1)started=true;
+    var el=Date.now()-t0;
+    if(!started){ if(el>2600){clearInterval(iv);cancelXf()} return }
+    var k=Math.min(1,el/3000);
+    try{b.setVolume(Math.round(uv*k))}catch(e){}
+    try{a.setVolume(Math.round(uv*(1-k)))}catch(e){}
+    if(k>=1){clearInterval(iv);finishXf()}
+  },110);
+}
+function finishXf(){
+  try{AP().stopVideo()}catch(e){}
+  dk=1-dk;player=PL[dk];deckVis();xf=false;prepId=null;
+  var CPP=CP();CPP[pi++%CPP.length];
+  qi=qi+1;fill();
+  if(!q[qi]){return}
+  cur=q[qi];cur.ok=true;lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();saveRot();
+  logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
+  fadeVol=1;ovrDone=false;lastOk=Date.now();
+  $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];
+  $('st').textContent='';$('bar').style.width='0';$('t2').textContent=fmt(cur[4]);
+  try{document.title=cur[1]+' – '+cur[2]}catch(e){}
+  showNext();media();
+  setTimeout(prepNext,2500);
+}
 function setVol(v){try{player.setVolume(Math.round(Math.max(0,Math.min(100,v))))}catch(e){}}
 function userVol(){return +$('vol').value}
 function playIndex(i){
@@ -293,8 +341,16 @@ function playIndex(i){
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
   showNext();media();
   clearTimeout(loadT);
-  try{try{player.unMute()}catch(x){}setVol(0);player.loadVideoById(cur[0])}catch(e){$('st').textContent='Eroare player: '+e.message;return}
+  var instant=false;
+  if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()){
+    try{var old=AP();dk=1-dk;player=PL[dk];deckVis();
+      try{old.stopVideo()}catch(x){}
+      player.unMute();setVol(0);player.playVideo();prepId=null;instant=true;
+      $('st').textContent='';}catch(e){instant=false;dk=1-dk;player=PL[dk];deckVis()}
+  }
+  if(!instant){try{try{player.unMute()}catch(x){}setVol(0);player.loadVideoById(cur[0])}catch(e){$('st').textContent='Eroare player: '+e.message;return}}
   var mine=cur;loadT=setTimeout(function(){if(running&&!busy&&cur===mine&&!mine.ok){$('st').textContent='Clipul nu pornește, trec mai departe…';playIndex(qi+1)}},16000);
+  setTimeout(prepNext,3000);
 }
 function songKey(s){var i=SIDX[s[0]];return i===undefined?null:'t'+i}
 async function linkBreak(){
@@ -312,7 +368,7 @@ async function linkBreak(){
   await announce('LA MICROFON',txt,keys,true);
 }
 async function goNext(ovr){
-  if(busy||!running)return;busy=true;var g=gen;
+  if(busy||!running)return;cancelXf();busy=true;var g=gen;
   try{
     clearTimeout(loadT);
     if(ovr){try{setVol(userVol()*.18)}catch(e){}}
@@ -343,6 +399,7 @@ async function goNext(ovr){
   finally{if(g===gen)busy=false}
 }
 function onState(e){
+  if(xf&&e.data===0)return;
   if(e.data===1||e.data===3)lastOk=Date.now();
   if(!cur||!running)return;
   if(e.data===1){cur.ok=true;clearTimeout(loadT);errRun=0;$('st').textContent='';if(!tickT)tickT=setInterval(tick,500)}
@@ -357,6 +414,7 @@ function tick(){
   if(!running||!cur||!player||busy)return;
   var t=0,d=0;try{t=player.getCurrentTime();d=player.getDuration()}catch(e){}
   if(d>0){$('bar').style.width=Math.min(100,t/d*100)+'%';$('t1').textContent=fmt(t);$('t2').textContent=fmt(d)}
+  if(!xf&&!busy&&$('xf').checked&&d>30&&(d-t)<=4.2&&(d-t)>0.6&&CP()[pi%CP().length]==='track'&&q[qi+1]&&prepId===q[qi+1][0]){xfade();return}
   if(!ovrDone&&ann()&&d>25&&(d-t)<=7.5&&(d-t)>1.2&&CP()[pi%CP().length]==='link'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
   var f=1;if(t<1.2)f=Math.min(f,t/1.2);if(d>0&&d-t<1.5)f=Math.min(f,Math.max(0,(d-t)/1.5));
   if(Math.abs(f-fadeVol)>.02||f===1&&fadeVol!==1){fadeVol=f;setVol(userVol()*f)}
@@ -378,7 +436,7 @@ function media(){
 }
 async function lock(){try{if($('wl').checked&&'wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(running&&document.visibilityState==='visible'){lock();setTimeout(function(){if(!running||busy||!player)return;var s=-2;try{s=player.getPlayerState()}catch(e){}if(s===0)goNext();else if(s!==1&&s!==3){try{player.playVideo()}catch(e){}}},800)}});
-function skip(){if(!running)return;if(busy){skipV=true;try{speechSynthesis.cancel()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}return}try{player.stopVideo()}catch(e){}goNext()}
+function skip(){if(!running)return;cancelXf();if(busy){skipV=true;try{speechSynthesis.cancel()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}return}try{player.stopVideo()}catch(e){}goNext()}
 function back(){if(!running||busy)return;playIndex(qi-1)}
 async function start(){
   if(running)return;
@@ -397,7 +455,7 @@ async function start(){
   if(running)playIndex(0);
 }
 function stop(){
-  gen++;running=false;busy=false;try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}clearTimeout(loadT);clearInterval(tickT);tickT=null;clearInterval(watchT);watchT=null;
+  gen++;running=false;busy=false;xf=false;try{BP().stopVideo()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}clearTimeout(loadT);clearInterval(tickT);tickT=null;clearInterval(watchT);watchT=null;
   try{speechSynthesis.cancel()}catch(e){}try{player.stopVideo()}catch(e){}
   try{if(wake)wake.release()}catch(e){}wake=null;
   $('go').textContent='▶ PORNEȘTE RADIOUL';$('prev').disabled=true;$('next').disabled=true;$('air').classList.remove('on');$('airt').textContent='OFF AIR';$('kind').textContent='';$('np').textContent='Oprit';$('art').textContent='';
