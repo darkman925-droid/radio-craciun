@@ -74,6 +74,11 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
   <ol id="nextl"></ol>
 </div>
 <div class="card">
+  <h2>Jurnal de emisie</h2>
+  <div class="row" style="margin-top:0"><button id="logcopy">Copiază jurnalul</button><span id="logn" style="font-size:12px"></span></div>
+  <ol id="logl" style="margin-top:8px;font-size:13px;max-height:260px;overflow:auto"></ol>
+</div>
+<div class="card">
   <h2>Ce se aude</h2>
   <div class="row" style="margin-top:0">
     <label><input type="checkbox" class="cat" value="h" checked> Hituri</label>
@@ -131,7 +136,34 @@ var CLOCK={
  nit:['I','G','I','A','G','I','P','G','I','A','G','I','G','A','I','P']};
 var DPN={mor:'Morning Show',day:'Daytime',drv:'Drive Time',eve:'Seara',nit:'Program de noapte'};
 var GAP={P:2.6,A:5,G:6,M:5.5,I:7,F:7};
-var lastP={},lastA={},clk=0;
+var lastP={},lastA={},clk=0,LOG=[];
+function lsGet(k,d){try{var v=localStorage.getItem('rc_'+k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem('rc_'+k,JSON.stringify(v))}catch(e){}}
+(function(){
+  var now=Date.now(),cut=now-48*36e5;
+  var a=lsGet('lastP',{}),b=lsGet('lastA',{});
+  for(var k in a){if(a[k]>cut)lastP[k]=a[k]}
+  for(var k in b){if(b[k]>cut)lastA[k]=b[k]}
+  clk=lsGet('clk',0)|0;
+  LOG=lsGet('log',[]).slice(-300);
+})();
+function saveRot(){lsSet('lastP',lastP);lsSet('lastA',lastA);lsSet('clk',clk)}
+function logAdd(kind,what){
+  LOG.push([Date.now(),kind,String(what).slice(0,120)]);
+  if(LOG.length>300)LOG=LOG.slice(-300);
+  lsSet('log',LOG);showLog();
+}
+function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function showLog(){
+  var el=$('logl');if(!el)return;
+  var h='';
+  for(var i=LOG.length-1;i>=0&&i>LOG.length-61;i--){
+    var e=LOG[i];
+    h+='<li><span style="color:var(--mut)">'+hhmm(e[0])+'</span> <b>'+esc(e[1])+'</b> '+esc(e[2])+'</li>';
+  }
+  el.innerHTML=h;
+  var n=$('logn');if(n)n.textContent=LOG.length+' intrări, din '+(LOG.length?hhmm(LOG[0][0]):'-');
+}
 function dpart(){var h=new Date().getHours();return (h>=23||h<6)?'nit':h<10?'mor':h<16?'day':h<19?'drv':'eve'}
 var CATMAP={h:['P','A'],c:['G'],m:['M'],i:['I'],f:['F']};
 function active(){
@@ -221,7 +253,7 @@ function cdKeys(){var k=daysLeft();return k==0?['d0']:k>40?['dfar']:['mai','n'+k
 function keysFor(txt,kd){var K=TK[txt];if(!K)return null;return K.map(function(x){return x=='N'?'n'+kd:x})}
 var MUS={"ad0":1,"ad1":1,"ad10":1,"ad11":1,"ad2":1,"ad3":1,"ad4":1,"ad5":1,"ad6":1,"ad7":1,"ad8":1,"ad9":1,"gd0":1,"gd1":1,"gd2":1,"gd3":1,"gd4":1,"gd5":1,"gd6":1,"gd7":1,"gd8":1,"gd9":1,"ge0":1,"ge1":1,"ge2":1,"ge3":1,"ge4":1,"ge5":1,"ge6":1,"ge7":1,"ge8":1,"ge9":1,"gm0":1,"gm1":1,"gm2":1,"gm3":1,"gm4":1,"gm5":1,"gm6":1,"gm7":1,"gm8":1,"gm9":1,"gn0":1,"gn1":1,"gn2":1,"gn3":1,"gn4":1,"gn5":1,"gn6":1,"gn7":1,"gn8":1,"gn9":1,"j0":1,"j1":1,"j10":1,"j11":1,"j12":1,"j13":1,"j14":1,"j15":1,"j16":1,"j17":1,"j18":1,"j19":1,"j2":1,"j20":1,"j21":1,"j22":1,"j23":1,"j24":1,"j25":1,"j26":1,"j27":1,"j28":1,"j29":1,"j3":1,"j30":1,"j31":1,"j32":1,"j33":1,"j34":1,"j4":1,"j5":1,"j6":1,"j7":1,"j8":1,"j9":1,"jf0":1,"jf1":1,"jf10":1,"jf11":1,"jf12":1,"jf13":1,"jf14":1,"jf15":1,"jf16":1,"jf17":1,"jf18":1,"jf19":1,"jf2":1,"jf20":1,"jf21":1,"jf22":1,"jf23":1,"jf3":1,"jf4":1,"jf5":1,"jf6":1,"jf7":1,"jf8":1,"jf9":1,"qd0":1,"qd1":1,"qd2":1,"qd3":1,"qd4":1,"qd5":1,"qe0":1,"qe1":1,"qe2":1,"qe3":1,"qe4":1,"qe5":1,"qm0":1,"qm1":1,"qm2":1,"qm3":1,"qm4":1,"qm5":1,"qn0":1,"qn1":1,"qn2":1,"qn3":1,"qn4":1,"qn5":1};
 async function announce(kind,txt,keys,nb){
-  skipV=false;$('kind').textContent=kind;$('np').textContent=kind;$('art').textContent=txt;$('st').textContent='';$('bar').style.width='0';$('t1').textContent='';$('t2').textContent='';
+  skipV=false;logAdd(kind,txt);$('kind').textContent=kind;$('np').textContent=kind;$('art').textContent=txt;$('st').textContent='';$('bar').style.width='0';$('t1').textContent='';$('t2').textContent='';
   if(keys&&keys.length){try{await Promise.race([Promise.all(keys.map(function(k){return pre(k).then(function(u){vurl[k]=u})})),sleep(4000)])}catch(e){}}
   if(!running)return;
   if(nb||(keys&&keys.length===1&&MUS[keys[0]])){await sleep(420)}else{await sleep(sting()+260)}if(keys)await sayKeys(keys,txt);else await say(txt);await sleep(750)}
@@ -237,7 +269,7 @@ function userVol(){return +$('vol').value}
 function playIndex(i){
   if(i<0)i=0;
   qi=i;fill();if(!q[qi]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}
-  cur=q[qi];lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();
+  cur=q[qi];lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
   fadeVol=0;ovrDone=false;lastOk=Date.now();
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];$('st').textContent='Se încarcă…';$('bar').style.width='0';$('t1').textContent='0:00';$('t2').textContent=fmt(cur[4]);
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
@@ -356,10 +388,15 @@ $('go').addEventListener('click',function(){running?stop():start()});
 $('next').addEventListener('click',skip);
 $('prev').addEventListener('click',back);
 $('vol').addEventListener('input',function(){fadeVol=-1;setVol(userVol())});
+$('logcopy').addEventListener('click',function(){
+  var t=LOG.map(function(e){return hhmm(e[0])+' | '+e[1]+' | '+e[2]}).join('\n');
+  try{navigator.clipboard.writeText(t).then(function(){$('logn').textContent='Copiat.'},function(){alertFallback(t)})}catch(e){alertFallback(t)}
+});
+function alertFallback(t){var el=$('logl');el.innerHTML='<li><textarea style="width:100%;height:160px">'+esc(t)+'</textarea></li>'}
 $('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running&&!busy){playIndex(0)}else if(!running){$('nextl').innerHTML='<li>Apasă „Pornește radioul”.</li>'}});
 Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.addEventListener('change',function(){resetQ();refreshInfo();if(running&&!busy){qi=-1;playIndex(0)}})});
 window.addEventListener('online',function(){if(running&&!busy){$('st').textContent='Internet revenit.';playIndex(qi)}});
-resetQ();refreshInfo();
+resetQ();refreshInfo();showLog();
 </script>
 </body>
 </html>
