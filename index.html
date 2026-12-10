@@ -183,7 +183,7 @@ function active(){
     if(x.checked)(CATMAP[x.value]||[]).forEach(function(L){on[L]=1})});
   return SONGS.filter(function(s){return on[s[3][0]]&&(ro||s[3].indexOf('r')<0)});
 }
-function pickSong(c){
+function pickSong(c,pd){
   var mod='';
   if(c.length>1){mod=c.slice(1);c=c[0]}
   var now=Date.now(),all=active();if(!all.length)return null;
@@ -195,6 +195,7 @@ function pickSong(c){
     var sc=Math.min(hrs,72)/g;
     if(ah<0.75)sc-=6;        // separare de artist, 45 min
     if(hrs<g)sc-=4;          // sub pauza minima a categoriei
+    if(pd){if(pd.id[s[0]])sc-=100; if(pd.ar[s[1]])sc-=20;}  // deja in coada, inca nedifuzat
     return [sc,s,hrs,ah];
   });
   var ok=scored.filter(function(x){return x[0]>0});
@@ -212,11 +213,12 @@ function pickSong(c){
   return ok[i][1];
 }
 var lastDP=null;
+function pend(){var o={id:{},ar:{}};for(var i=Math.max(0,qi);i<q.length;i++){if(q[i]){o.id[q[i][0]]=1;o.ar[q[i][1]]=1}}return o}
 function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bifată. Bifează cel puțin una ca să pornească muzica.'}catch(e){}return}
   var dp=dpart();
   if(lastDP&&lastDP!==dp&&q.length>qi+1){q.length=qi+1}
   lastDP=dp;
-  var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(CLOCK[dpart()][clk++%16]);if(!s)break;q.push(s)}
+  var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(CLOCK[dpart()][clk++%16],pend());if(!s)break;q.push(s)}
   if(q.length>80&&qi>40){q.splice(0,30);qi-=30}}
 function resetQ(){q=[];qi=-1;clk=0;fill()}
 function showNext(){var h='',n=0,pp=pi,i=qi+1,L={ident:'Jingle',fact:'Știați că?',spot:'Mesaj de sărbători',link:'La microfon',news:'Buletin de la Polul Nord',horo:'Horoscop de sărbători',sport:'Direct de la masă',ad:'Reclamă',corr:'Corespondentul nostru'};while(n<9&&i<q.length){var CPP=CP();var k=CPP[pp%CPP.length];pp++;if(k=='track'){var s=q[i++];h+='<li><b>'+esc(s[2])+'</b> · '+esc(s[1])+'</li>';n++}else if(ann()){h+='<li style="color:#e8b95a">🔔 '+L[k]+'</li>';n++}}$('nextl').innerHTML=h||'<li>—</li>'}
