@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verificare clipuri – Radio Crăciun</title>
+<style>
+body{background:#0d1117;color:#e6edf3;font:14px/1.5 system-ui,sans-serif;margin:0;padding:16px}
+h1{font-size:18px;margin:0 0 10px}
+button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;margin-right:8px}
+#pl{position:fixed;left:-9999px;top:0;width:320px;height:180px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13px}
+td,th{border-bottom:1px solid #30363d;padding:4px 6px;text-align:left;vertical-align:top}
+.ok{color:#3fb950}.bad{color:#f85149}.wait{color:#d29922}
+#st{margin-top:10px;font-size:13px}
+</style></head><body>
+<h1>Verificare clipuri audio</h1>
+<div><button id="go">Pornește verificarea</button><button id="cp">Copiază rezultatul</button></div>
+<div id="st">Gata.</div>
+<table id="t"><thead><tr><th>#</th><th>Piesă</th><th>ID candidat</th><th>Stare</th><th>Durată</th></tr></thead><tbody></tbody></table>
+<div id="pl"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+var CAND=[],R=[],P=null,idx=0,busy=false,tmr=null,cur=null;
+var $=function(i){return document.getElementById(i)};
+fetch('cands.json?cb='+Date.now()).then(function(r){return r.json()}).then(function(j){
+  CAND=j;$('st').textContent=CAND.length+' candidați încărcați. Apasă „Pornește verificarea”.';
+}).catch(function(e){$('st').textContent='Nu găsesc cands.json: '+e.message});
+window.onYouTubeIframeAPIReady=function(){
+  P=new YT.Player('pl',{height:'180',width:'320',videoId:'',
+    playerVars:{autoplay:1,controls:0,playsinline:1,origin:location.origin},
+    events:{onReady:function(){window.__apiReady=true},onStateChange:onSt,onError:onEr}})};
+function row(r){
+  var tb=$('t').tBodies[0],tr=tb.insertRow();
+  tr.innerHTML='<td>'+(r.i+1)+'</td><td>'+r.ar+' – '+r.ti+'</td><td>'+r.cid+'</td>'+
+    '<td class="'+(r.ok?'ok':'bad')+'">'+r.msg+'</td><td>'+(r.dur||'')+(r.dur?'s (catalog '+r.sec+'s)':'')+'</td>';
+  tb.parentNode.parentNode.scrollTop=1e6;
+}
+function onSt(e){
+  if(!cur)return;
+  if(e.data===1){
+    var d=0;try{d=Math.round(P.getDuration())}catch(x){}
+    done(true,'se redă',d);
+  }
+}
+function onEr(e){
+  if(!cur)return;
+  var c=e.data,m=(c===101||c===150)?'încorporare interzisă':(c===100?'clip șters/privat':(c===2?'ID invalid':'eroare '+c));
+  done(false,m,0);
+}
+function done(ok,msg,dur){
+  if(!cur)return;clearTimeout(tmr);
+  var r={i:cur.i,ar:cur.ar,ti:cur.ti,sec:cur.sec,old:cur.old,cid:cur.cid,ok:ok,msg:msg,dur:dur};
+  if(ok&&dur&&Math.abs(dur-cur.sec)>20){r.ok=false;r.msg='durată diferită'}
+  R.push(r);row(r);cur=null;
+  try{P.stopVideo()}catch(x){}
+  setTimeout(next,400);
+}
+function next(){
+  if(idx>=CAND.length){
+    busy=false;$('st').textContent='Terminat: '+R.filter(function(r){return r.ok}).length+' bune din '+R.length+'.';
+    window.__DONE=true;return}
+  cur=CAND[idx++];
+  $('st').textContent='Verific '+idx+'/'+CAND.length+': '+cur.ar+' – '+cur.ti;
+  try{P.mute();P.loadVideoById({videoId:cur.cid,startSeconds:1})}catch(e){done(false,'eroare player',0);return}
+  tmr=setTimeout(function(){done(false,'nu pornește',0)},9000);
+}
+$('go').onclick=function(){if(busy||!CAND.length||!window.__apiReady)return;busy=true;idx=0;R=[];window.__DONE=false;$('t').tBodies[0].innerHTML='';next()};
+$('cp').onclick=function(){
+  var t=R.map(function(r){return (r.ok?'OK  ':'NU  ')+r.ar+' – '+r.ti+' | '+r.cid+' | '+r.msg+' | '+r.dur+'s'}).join('\n');
+  navigator.clipboard.writeText(t).then(function(){$('st').textContent='Copiat.'})};
+window.__R=function(){return R};
+</script></body></html>
