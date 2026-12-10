@@ -106,10 +106,14 @@ var PAT=['track', 'track', 'link', 'track', 'track', 'ident', 'track', 'track', 
 var PATN=['track', 'track', 'track', 'link', 'track', 'track', 'track', 'ident', 'track', 'track', 'track', 'link', 'track', 'track', 'track', 'spot', 'track', 'track', 'track', 'link', 'track', 'track', 'track', 'ident', 'track', 'track', 'track', 'link', 'track', 'track', 'track', 'spot'];
 function nightMode(){var h=new Date().getHours();return h>=23||h<6}
 function CP(){return nightMode()?PATN:PAT}
-var LO=["Ai ascultat", "A fost", "Asta a fost", "Tocmai ai ascultat", "La Radio Crăciun, ai ascultat", "Ne-a ținut companie", "Ai auzit", "S-a auzit", "Și am ascultat împreună"],LI=["Urmează", "Acum,", "Rămâi cu noi. Urmează", "Mai departe,", "În continuare,", "Imediat,", "Pe Radio Crăciun urmează", "Următoarea piesă:", "Și mergem mai departe cu"],LR=["Sper că ți-a plăcut.", "O piesă care nu dă greș niciodată.", "Clasic, fără discuție.", "Rămânem în aceeași atmosferă.", "Schimbăm puțin tonul.", "Mai avem multe, nu pleca.", "Un pic de voie bună, ce zici?", "Ascultă și asta, merită.", "Se potrivește perfect cu ziua de azi.", "Nu știu tu, dar eu am cântat.", "O luăm mai domol acum.", "Bradul deja dă din crengi.", "Mergem înainte, fără pauză lungă.", "Pentru cine lucrează acum: curaj.", "Pentru cine stă degeaba: bine faci."],SIDX={};
+var LO=["Ai ascultat", "A fost", "Asta a fost", "Tocmai ai ascultat", "La Radio Crăciun, ai ascultat", "Ne-a ținut companie", "Ai auzit", "S-a auzit", "Și am ascultat împreună"],LI=["Urmează", "Acum,", "Rămâi cu noi. Urmează", "Mai departe,", "În continuare,", "Imediat,", "Pe Radio Crăciun urmează", "Următoarea piesă:", "Și mergem mai departe cu"],LR=["Sper că ți-a plăcut.", "O piesă care nu dă greș niciodată.", "Clasic, fără discuție.", "Rămânem în aceeași atmosferă.", "Schimbăm puțin tonul.", "Mai avem multe, nu pleca.", "Un pic de voie bună, ce zici?", "Ascultă și asta, merită.", "Se potrivește perfect cu ziua de azi.", "Nu știu tu, dar eu am cântat.", "O luăm mai domol acum.", "Bradul deja dă din crengi.", "Mergem înainte, fără pauză lungă.", "Pentru cine lucrează acum: curaj.", "Pentru cine stă degeaba: bine faci."],SIDX={},TKEY={};
 var AJ=[],CR=[],FN=["Mai sunt câteva zile. De acum, orice cadou cumpărat e un cadou salvat.", "Se apropie. Se simte în magazine, în trafic și în bucătărie."],DAY=[];
 
-SONGS.forEach(function(s,i){SIDX[s[0]]=i});
+function tnorm(t){t=(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
+  t=t.replace(/in'/g,'ing').replace(/[^a-z0-9 ]/g,' ');
+  t=t.replace(/\b(the|a|an|is|it|to|of|for|and|cu|de|la)\b/g,' ');
+  return t.replace(/\s+/g,' ').replace(/^ | $/g,'')}
+SONGS.forEach(function(s,i){SIDX[s[0]]=i;TKEY[s[0]]=tnorm(s[2])});
 var $=function(i){return document.getElementById(i)};
 var ovrDone=false;
 var player=null,ready=false,running=false,busy=false,q=[],qi=0,cur=null,errRun=0,tickT=null,watchT=null,loadT=null,wake=null,fadeVol=1,lastOk=0,lastHour=-1,pi=0,ctx=null,roVoice=null,st={jg:0,sp:0,ft:0,nw:0,ho:0,sr:0,ad:0,co:0,dy:0};
@@ -138,18 +142,19 @@ var CLOCK={
  nit:['I','G','I~','A','G','I','P','G','I','A','G~','I','G','A','I','P']};
 var DPN={mor:'Morning Show',day:'Daytime',drv:'Drive Time',eve:'Seara',nit:'Program de noapte'};
 var GAP={P:2.5,A:6,G:7,M:6,I:8,F:7};
-var lastP={},lastA={},clk=0,LOG=[];
+var lastP={},lastA={},lastTi={},clk=0,LOG=[];
 function lsGet(k,d){try{var v=localStorage.getItem('rc_'+k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem('rc_'+k,JSON.stringify(v))}catch(e){}}
 (function(){
   var now=Date.now(),cut=now-48*36e5;
-  var a=lsGet('lastP',{}),b=lsGet('lastA',{});
+  var a=lsGet('lastP',{}),b=lsGet('lastA',{}),c=lsGet('lastTi',{});
   for(var k in a){if(a[k]>cut)lastP[k]=a[k]}
   for(var k in b){if(b[k]>cut)lastA[k]=b[k]}
+  for(var k in c){if(c[k]>cut)lastTi[k]=c[k]}
   clk=lsGet('clk',0)|0;
   LOG=lsGet('log',[]).slice(-1500);
 })();
-function saveRot(){lsSet('lastP',lastP);lsSet('lastA',lastA);lsSet('clk',clk)}
+function saveRot(){lsSet('lastP',lastP);lsSet('lastA',lastA);lsSet('lastTi',lastTi);lsSet('clk',clk)}
 var lastT=lsGet('lastT',{});
 (function(){var cut=Date.now()-7*864e5;for(var k in lastT){if(lastT[k]<cut)delete lastT[k]}})();
 function pickTxt(L){if(!L||!L.length)return null;var now=Date.now();
@@ -195,10 +200,13 @@ function pickSong(c,pd){
     var sc=Math.min(hrs,72)/g;
     if(ah<0.75)sc-=12;       // separare de artist, 45 min
     if(hrs<g)sc-=4;          // sub pauza minima a categoriei
-    if(pd){if(pd.id[s[0]])sc-=100; if(pd.ar[s[1]])sc-=20;}  // deja in coada, inca nedifuzat
+    if(pd){if(pd.id[s[0]])sc-=100; if(pd.ar[s[1]])sc-=20; if(pd.ti[TKEY[s[0]]])sc-=50;}  // deja in coada, inca nedifuzat
     return [sc,s,hrs,ah];
   });
   var ok=scored.filter(function(x){return x[0]>0});
+  // acelasi titlu, alt artist: evita sub 3 ore, dar nu bloca emisia daca nu se poate
+  var okT=ok.filter(function(x){return (now-(lastTi[TKEY[x[1][0]]]||0))/36e5>=3});
+  if(okT.length)ok=okT;
   if(!ok.length){            // categorie epuizata: ia cea mai veche, fara exceptii
     scored.sort(function(a,b){return b[0]-a[0]});
     return scored[0][1];
@@ -213,7 +221,7 @@ function pickSong(c,pd){
   return ok[i][1];
 }
 var lastDP=null;
-function pend(){var o={id:{},ar:{}};for(var i=Math.max(0,qi);i<q.length;i++){if(q[i]){o.id[q[i][0]]=1;o.ar[q[i][1]]=1}}return o}
+function pend(){var o={id:{},ar:{},ti:{}};for(var i=Math.max(0,qi);i<q.length;i++){if(q[i]){o.id[q[i][0]]=1;o.ar[q[i][1]]=1;o.ti[TKEY[q[i][0]]]=1}}return o}
 function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bifată. Bifează cel puțin una ca să pornească muzica.'}catch(e){}return}
   var dp=dpart();
   if(lastDP&&lastDP!==dp&&q.length>qi+1){q.length=qi+1}
@@ -342,7 +350,7 @@ function finishXf(){
   var CPP=CP();CPP[pi++%CPP.length];
   qi=qi+1;fill();
   if(!q[qi]){return}
-  cur=q[qi];cur.ok=true;lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();saveRot();
+  cur=q[qi];cur.ok=true;lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();lastTi[TKEY[cur[0]]]=Date.now();saveRot();
   logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
   fadeVol=1;ovrDone=false;lastOk=Date.now();
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];
@@ -356,7 +364,7 @@ function userVol(){return +$('vol').value}
 function playIndex(i){
   if(i<0)i=0;
   qi=i;fill();if(!q[qi]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}
-  cur=q[qi];lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
+  cur=q[qi];lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();lastTi[TKEY[cur[0]]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
   fadeVol=0;ovrDone=false;lastOk=Date.now();
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];$('st').textContent='Se încarcă…';$('bar').style.width='0';$('t1').textContent='0:00';$('t2').textContent=fmt(cur[4]);
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
