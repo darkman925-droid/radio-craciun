@@ -193,7 +193,7 @@ function pickSong(c,pd){
   var scored=pool.map(function(s){
     var hrs=(now-(lastP[s[0]]||0))/36e5,ah=(now-(lastA[s[1]]||0))/36e5;
     var sc=Math.min(hrs,72)/g;
-    if(ah<0.75)sc-=6;        // separare de artist, 45 min
+    if(ah<0.75)sc-=12;       // separare de artist, 45 min
     if(hrs<g)sc-=4;          // sub pauza minima a categoriei
     if(pd){if(pd.id[s[0]])sc-=100; if(pd.ar[s[1]])sc-=20;}  // deja in coada, inca nedifuzat
     return [sc,s,hrs,ah];
