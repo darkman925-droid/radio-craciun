@@ -67,6 +67,13 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
     <label><input type="checkbox" id="wl" checked> Ecran aprins</label>
     <label><input type="checkbox" id="xf" checked> Trecere lină</label>
   </div>
+  <div class="row" style="margin-top:6px">
+    <button class="sm" id="tin">✂ Muzica începe aici</button>
+    <button class="sm" id="tout">✂ Taie finalul aici</button>
+    <button class="sm" id="tclr">↺ Anulează</button>
+    <button class="sm" id="tcopy">Copiază tăieturile</button>
+  </div>
+  <div class="row" id="tinfo" style="margin-top:2px;font-size:12px"></div>
   <div class="row" id="vinfo" style="margin-top:6px;font-size:12px"></div>
   <div class="pl" style="position:relative"><div id="yt" style="position:absolute;inset:0"></div><div id="yt2" style="position:absolute;inset:0;opacity:0;pointer-events:none"></div></div>
 </div>
@@ -155,6 +162,27 @@ function lsSet(k,v){try{localStorage.setItem('rc_'+k,JSON.stringify(v))}catch(e)
   LOG=lsGet('log',[]).slice(-1500);
 })();
 function saveRot(){lsSet('lastP',lastP);lsSet('lastA',lastA);lsSet('lastTi',lastTi);lsSet('clk',clk)}
+var TRIM={};
+var tsave=lsGet('trim',{});
+function trimOf(id){var a=tsave[id]||TRIM[id]||[0,0];return [+a[0]||0,+a[1]||0]}
+function trimSet(id,i,o){var a=trimOf(id);
+  if(i!=null)a[0]=Math.max(0,Math.round(i*10)/10);
+  if(o!=null)a[1]=Math.max(0,Math.round(o*10)/10);
+  if(!a[0]&&!a[1])delete tsave[id];else tsave[id]=[a[0],a[1]];
+  lsSet('trim',tsave);trimInfo()}
+function trimN(){var n=0;for(var k in tsave)n++;return n}
+function trimInfo(){var e=$('tinfo');if(!e)return;
+  if(!cur){e.textContent=trimN()?(trimN()+' piese cu tăietură salvată'):'';return}
+  var a=trimOf(cur[0]);
+  var p=[];if(a[0])p.push('intră la '+a[0]+'s');if(a[1]>a[0]+5)p.push('se oprește la '+a[1]+'s');
+  e.textContent=(p.length?('tăiat: '+p.join(', ')):'fără tăietură la piesa asta')+' · '+trimN()+' salvate'}
+function songLen(s){var a=trimOf(s[0]);
+  if(a[1]>a[0]+5)return Math.round(a[1]-a[0]);
+  return Math.max(1,(s[4]||0)-a[0])}
+function ldArgs(s){var a=trimOf(s[0]),o={videoId:s[0]};
+  if(a[0])o.startSeconds=a[0];
+  if(a[1]>a[0]+5)o.endSeconds=a[1];
+  return o}
 var lastT=lsGet('lastT',{});
 (function(){var cut=Date.now()-7*864e5;for(var k in lastT){if(lastT[k]<cut)delete lastT[k]}})();
 function pickTxt(L){if(!L||!L.length)return null;var now=Date.now();
@@ -322,7 +350,7 @@ function deckVis(){try{$('yt').style.opacity=dk===0?1:0;$('yt').style.pointerEve
 function prepNext(){
   if(!$('xf')||!$('xf').checked)return;
   var n=q[qi+1];if(!n||!BP()){prepId=null;return}
-  try{BP().mute();BP().cueVideoById(n[0]);prepId=n[0]}catch(e){prepId=null}
+  try{BP().mute();BP().cueVideoById(ldArgs(n));prepId=n[0]}catch(e){prepId=null}
 }
 function fadeOutDeck(pl,ms){
   var v0=userVol();try{v0=pl.getVolume()}catch(e){}
@@ -362,7 +390,7 @@ function finishXf(){
   logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
   fadeVol=1;ovrDone=false;lastOk=Date.now();
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];
-  $('st').textContent='';$('bar').style.width='0';$('t2').textContent=fmt(cur[4]);
+  $('st').textContent='';$('bar').style.width='0';$('t2').textContent=fmt(songLen(cur));trimInfo();
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
   showNext();media();
   setTimeout(prepNext,2500);
@@ -374,7 +402,7 @@ function playIndex(i){
   qi=i;fill();if(!q[qi]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}
   cur=q[qi];lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();lastTi[TKEY[cur[0]]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
   fadeVol=0;ovrDone=false;lastOk=Date.now();
-  $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];$('st').textContent='Se încarcă…';$('bar').style.width='0';$('t1').textContent='0:00';$('t2').textContent=fmt(cur[4]);
+  $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];$('st').textContent='Se încarcă…';$('bar').style.width='0';$('t1').textContent='0:00';$('t2').textContent=fmt(songLen(cur));trimInfo();
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
   showNext();media();
   clearTimeout(loadT);
@@ -384,7 +412,7 @@ function playIndex(i){
       player.unMute();setVol(0);player.playVideo();fadeOutDeck(old,900);prepId=null;instant=true;
       $('st').textContent='';}catch(e){instant=false;dk=1-dk;player=PL[dk];deckVis()}
   }
-  if(!instant){try{try{player.unMute()}catch(x){}setVol(0);player.loadVideoById(cur[0])}catch(e){$('st').textContent='Eroare player: '+e.message;return}}
+  if(!instant){try{try{player.unMute()}catch(x){}setVol(0);player.loadVideoById(ldArgs(cur))}catch(e){$('st').textContent='Eroare player: '+e.message;return}}
   var mine=cur;loadT=setTimeout(function(){if(running&&!busy&&cur===mine&&!mine.ok){$('st').textContent='Clipul nu pornește, trec mai departe…';playIndex(qi+1)}},16000);
   setTimeout(prepNext,3000);
 }
@@ -450,10 +478,13 @@ function onErr(){
 function tick(){
   if(!running||!cur||!player||busy)return;
   var t=0,d=0;try{t=player.getCurrentTime();d=player.getDuration()}catch(e){}
-  if(d>0){$('bar').style.width=Math.min(100,t/d*100)+'%';$('t1').textContent=fmt(t);$('t2').textContent=fmt(d)}
-  if(!xf&&!busy&&$('xf').checked&&d>30&&(d-t)<=4.2&&(d-t)>0.6&&CP()[pi%CP().length]==='track'&&q[qi+1]&&prepId===q[qi+1][0]){xfade();return}
-  if(!ovrDone&&ann()&&d>25&&(d-t)<=7.5&&(d-t)>1.2&&CP()[pi%CP().length]==='link'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
-  var f=1;if(t<1.2)f=Math.min(f,t/1.2);if(d>0&&d-t<1.5)f=Math.min(f,Math.max(0,(d-t)/1.5));
+  var tr=trimOf(cur[0]),t0=tr[0],dE=(tr[1]>t0+5)?tr[1]:d,len=dE-t0,rem=dE-t;
+  if(dE<=t0+2)dE=0;
+  if(dE>0){$('bar').style.width=Math.min(100,Math.max(0,(t-t0)/len*100))+'%';$('t1').textContent=fmt(Math.max(0,t-t0));$('t2').textContent=fmt(len)}
+  if(dE>0&&rem<=0.15){goNext();return}
+  if(!xf&&!busy&&$('xf').checked&&len>30&&rem<=4.2&&rem>0.6&&CP()[pi%CP().length]==='track'&&q[qi+1]&&prepId===q[qi+1][0]){xfade();return}
+  if(!ovrDone&&ann()&&len>25&&rem<=7.5&&rem>1.2&&CP()[pi%CP().length]==='link'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
+  var f=1,el=t-t0;if(el<1.2)f=Math.min(f,Math.max(0,el/1.2));if(dE>0&&rem<1.5)f=Math.min(f,Math.max(0,rem/1.5));
   if(Math.abs(f-fadeVol)>.02||f===1&&fadeVol!==1){fadeVol=f;setVol(userVol()*f)}
 }
 function watch(){
@@ -483,7 +514,7 @@ async function start(){
   gen++;var g=gen;running=true;qi=-1;pi=1;lastHour=new Date().getHours();
   $('go').textContent='⏹ Oprește radioul';$('prev').disabled=false;$('next').disabled=false;$('air').classList.add('on');$('airt').textContent='ON AIR';
   lock();clearInterval(watchT);watchT=setInterval(watch,5000);
-  try{player.mute();setVol(0);player.loadVideoById(q[0][0])}catch(e){}
+  try{player.mute();setVol(0);player.loadVideoById(ldArgs(q[0]))}catch(e){}
   busy=true;
   try{
     if(ann()){var d=new Date();await announce('RADIO CRĂCIUN',greet(d.getHours())+'! Bine ai venit la Radio Crăciun. '+cdText(),['g'+part(d.getHours()),'wel'].concat(cdKeys()))}
@@ -506,6 +537,34 @@ $('logcopy').addEventListener('click',function(){
   try{navigator.clipboard.writeText(t).then(function(){$('logn').textContent='Copiat.'},function(){alertFallback(t)})}catch(e){alertFallback(t)}
 });
 function alertFallback(t){var el=$('logl');el.innerHTML='<li><textarea style="width:100%;height:160px">'+esc(t)+'</textarea></li>'}
+$('tin').addEventListener('click',function(){
+  if(!cur||!player){return}
+  var t=0;try{t=player.getCurrentTime()}catch(e){}
+  if(t<0.8){$('tinfo').textContent='Apasă exact când intră muzica.';return}
+  var a=trimOf(cur[0]);
+  if(a[1]&&t>a[1]-6){$('tinfo').textContent='Ar trece peste finalul tăiat.';return}
+  trimSet(cur[0],t,null);
+  logAdd('TĂIETURĂ','intră la '+Math.round(t)+'s · '+cur[1]+' – '+cur[2]);
+});
+$('tout').addEventListener('click',function(){
+  if(!cur||!player){return}
+  var t=0,d=0;try{t=player.getCurrentTime();d=player.getDuration()}catch(e){}
+  var a=trimOf(cur[0]);
+  if(t<a[0]+6){$('tinfo').textContent='Prea aproape de început.';return}
+  trimSet(cur[0],null,t);
+  logAdd('TĂIETURĂ','se oprește la '+Math.round(t)+'s · '+cur[1]+' – '+cur[2]);
+});
+$('tclr').addEventListener('click',function(){
+  if(!cur)return;delete tsave[cur[0]];lsSet('trim',tsave);trimInfo();
+  logAdd('TĂIETURĂ','anulat · '+cur[1]+' – '+cur[2]);
+});
+$('tcopy').addEventListener('click',function(){
+  var L=[];
+  for(var k in tsave){var i=SIDX[k],s=(i===undefined?null:SONGS[i]);
+    L.push('"'+k+'":['+tsave[k][0]+','+tsave[k][1]+'],'+(s?' // '+s[1]+' – '+s[2]:''))}
+  var txt=L.length?L.join('\n'):'(nicio tăietură salvată)';
+  try{navigator.clipboard.writeText(txt).then(function(){$('tinfo').textContent='Copiat – trimite-mi textul.'},function(){alertFallback(txt)})}catch(e){alertFallback(txt)}
+});
 $('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running&&!busy){playIndex(0)}else if(!running){$('nextl').innerHTML='<li>Apasă „Pornește radioul”.</li>'}});
 Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.addEventListener('change',function(){resetQ();refreshInfo();if(running&&!busy){qi=-1;playIndex(0)}})});
 window.addEventListener('online',function(){if(running&&!busy){$('st').textContent='Internet revenit.';playIndex(qi)}});
