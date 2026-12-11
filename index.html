@@ -451,9 +451,10 @@ function temeInit(){
 function temeNum(tema){var c=0;for(var t in TTEME){if(TTEME[t].indexOf(tema)>=0)c++}return c}
 function pickIdx(arr){if(!arr||!arr.length)return 0;var t=pickTxt(arr);var i=arr.indexOf(t);return i<0?Math.floor(Math.random()*arr.length):i}
 function durKeys(keys){var s=0;if(!keys)return 0;for(var i=0;i<keys.length;i++)s+=DUR[keys[i]]||0;return s}
-var BEDP=['ad','adn','dc','j','jf','jn','qn','qm','qd','qe','gd','ge','gm','gn','fn','aj','cr','ax','jx'];
+/* chei cu fundal muzical: stabilite din evidenta de productie si verificate prin masuratoare (audit 12 dec) */
+var BEDK={ad0:1,ad1:1,ad10:1,ad11:1,ad12:1,ad13:1,ad14:1,ad15:1,ad16:1,ad17:1,ad18:1,ad19:1,ad20:1,ad21:1,ad22:1,ad23:1,ad24:1,ad25:1,ad4:1,ad5:1,ad6:1,adn0:1,aj0:1,aj1:1,aj2:1,aj3:1,aj4:1,aj5:1,aj6:1,aj7:1,ax0:1,ax1:1,cr0:1,cr1:1,cr2:1,cr3:1,cr4:1,cr5:1,cr6:1,cr7:1,dc0:1,dc1:1,dc10:1,dc11:1,dc12:1,dc13:1,dc2:1,dc3:1,dc4:1,dc5:1,dc6:1,dc7:1,dc8:1,dc9:1,fn0:1,fn1:1,fn2:1,fn3:1,fn4:1,fn5:1,gd:1,gd0:1,gd1:1,gd2:1,gd3:1,gd5:1,gd6:1,gd7:1,gd8:1,gd9:1,ge:1,ge1:1,ge3:1,ge4:1,ge5:1,ge6:1,ge7:1,ge8:1,ge9:1,gm:1,gm0:1,gm2:1,gm3:1,gm4:1,gm5:1,gm6:1,gm7:1,gm8:1,gn:1,gn0:1,gn1:1,gn2:1,gn3:1,gn4:1,gn5:1,gn6:1,gn7:1,gn8:1,gn9:1,j10:1,j13:1,j18:1,j2:1,j29:1,j31:1,jf0:1,jf1:1,jf10:1,jf11:1,jf12:1,jf13:1,jf15:1,jf16:1,jf18:1,jf19:1,jf2:1,jf20:1,jf21:1,jf23:1,jf3:1,jf4:1,jf5:1,jf6:1,jf7:1,jf9:1,jn0:1,jn1:1,jn10:1,jn11:1,jn12:1,jn13:1,jn14:1,jn15:1,jn16:1,jn17:1,jn18:1,jn19:1,jn2:1,jn3:1,jn4:1,jn5:1,jn6:1,jn7:1,jn8:1,jn9:1,jx0:1,jx1:1,qd0:1,qd1:1,qd2:1,qd3:1,qd4:1,qd5:1,qe0:1,qe1:1,qe2:1,qe3:1,qe4:1,qe5:1,qm0:1,qm1:1,qm2:1,qm3:1,qm4:1,qm5:1,qn0:1,qn1:1,qn2:1,qn3:1,qn4:1,qn5:1,wd0:1,wd1:1,wd2:1,wd3:1,wd4:1,wd5:1,we0:1,we1:1,wm0:1,wm1:1,wm2:1};
 function cuFundal(keys){ if(!keys||!keys.length)return false;
-  for(var i=0;i<keys.length;i++){var p=keys[i].replace(/[0-9]/g,'');if(BEDP.indexOf(p)>=0)return true}
+  for(var i=0;i<keys.length;i++){if(BEDK[keys[i]])return true}
   return false}
 function areEticheta(t){return /^(Buletin de la Polul Nord|Bilet de la Mo\u015f|Bilet de la Mo\u0219|Reclam\u0103|Dic\u021bionarul de decembrie)\./.test(t||'')}
 async function bigBreak(){
