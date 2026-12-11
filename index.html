@@ -119,7 +119,7 @@ var QP={m:QM,d:QD,e:QE,n:QN};
 var JGN=["Aici e Radio Crăciun. Pachetele pentru rude sunt gata pe hol, dar portbagajul e deja ocupat de o ladă cu carne.","Radio Crăciun. Lapoviță, noroi pe prag și cineva care întreabă de ce nu s-a deszăpezit încă parcarea dintre blocuri."];
 var LS=["E decembrie. Nu trebuie să fii în pas cu nimic. Stai și atât.","Dacă ai ajuns până aici cu volumul sus, suntem pe aceeași lungime de undă.","Îți zic doar atât: nu rezolvi azi tot ce ai amânat un an.","Undeva, cineva împachetează acum ceva în ultima secundă. Suntem cu el.","Nu numărăm zilele. Le punem pe muzică.","Dacă miroase a ceva ars în bucătărie, du-te. Te așteptăm.","Mai e un pic. Respiră.","Astăzi nu avem nimic important de anunțat. Și e bine așa.","Dacă ai dat drumul la radio ca să nu fie liniște în casă, ai nimerit.","Pe aici nu se grăbește nimeni. Nici măcar noi.","O zi fără listă de cumpărături e tot o zi de decembrie.","Dacă te-ai prins că fredonezi, nu te opri.","Pregătirile de masă încep cu „luăm doar cât trebuie” și se termină cu frigiderul plin până în ianuarie.","În decembrie, singurul lucru care scade mai repede decât temperatura e soldul de pe card.","Toată lumea promite că face curățenie și cumpărături din timp, dar tot pe 23 decembrie se aleargă.","Am ieșit din piesă; la fel ca bugetul de decembrie după prima tură de cumpărături.","S-a terminat piesa; la fel ca locurile libere în parcarea dintre blocuri imediat ce se lasă întunericul."];
 var HO=[["E ora la care pleci spre munte și prinzi coloană încă de pe DN1, înainte să vezi urmă de zăpadă.",6,17],["A trecut de opt seara, afară e beznă de ore întregi, iar traficul tot nu s-a mișcat.",20,23]];
-var PAT=['track', 'track', 'link', 'track', 'track', 'ident', 'track', 'track', 'link', 'track', 'track', 'dict', 'track', 'track', 'link', 'track', 'track', 'ad', 'track', 'track', 'link', 'track', 'track', 'news', 'track', 'track', 'link', 'track', 'track', 'ident', 'track', 'track', 'link', 'track', 'track', 'spot'];
+var PAT=['track', 'track', 'bloc', 'track', 'track', 'ident', 'track', 'track', 'link', 'track', 'track', 'dict', 'track', 'track', 'link', 'track', 'track', 'ad', 'track', 'track', 'link', 'track', 'track', 'news', 'track', 'track', 'link', 'track', 'track', 'ident', 'track', 'track', 'link', 'track', 'track', 'spot'];
 var PATN=['track', 'track', 'track', 'link', 'track', 'track', 'track', 'ident', 'track', 'track', 'track', 'link', 'track', 'track', 'track', 'spot', 'track', 'track', 'track', 'link', 'track', 'track', 'track', 'ident', 'track', 'track', 'track', 'link', 'track', 'track', 'track', 'spot'];
 function nightMode(){var h=new Date().getHours();return h>=23||h<6}
 function CP(){return nightMode()?PATN:PAT}
@@ -450,33 +450,39 @@ function temeInit(){
 }
 function temeNum(tema){var c=0;for(var t in TTEME){if(TTEME[t].indexOf(tema)>=0)c++}return c}
 function durKeys(keys){var s=0;if(!keys)return 0;for(var i=0;i<keys.length;i++)s+=DUR[keys[i]]||0;return s}
+var BEDP=['ad','adn','dc','j','jf','jn','qn','qm','qd','qe','gd','ge','gm','gn','fn','aj','cr','ax','jx'];
+function cuFundal(keys){ if(!keys||!keys.length)return false;
+  for(var i=0;i<keys.length;i++){var p=keys[i].replace(/[0-9]/g,'');if(BEDP.indexOf(p)>=0)return true}
+  return false}
+function areEticheta(t){return /^(Buletin de la Polul Nord|Bilet de la Mo\u015f|Bilet de la Mo\u0219|Reclam\u0103|Dic\u021bionarul de decembrie)\./.test(t||'')}
 async function bigBreak(){
-  var nx=q[qi+1];
+  var pv=q[qi],nx=q[qi+1];
   if(!nx){await linkBreak();return}
-  var night=nightMode(),budget=night?38:54,d=new Date(),hh=d.getHours();
-  var teme=[];for(var k in TEME){if(temeNum(k)>=4)teme.push(k)}
-  var tema=(teme.length&&Math.random()<.7)?teme[Math.floor(Math.random()*teme.length)]:null;
-  function pot(bank){ if(!bank||!bank.length)return null;
-    if(tema){var f=[];for(var i=0;i<bank.length;i++){if((TTEME[bank[i]]||[]).indexOf(tema)>=0)f.push(bank[i])}
-      if(f.length)return pickTxt(f)}
-    return pickTxt(bank)}
-  var items=[],spent=0,peTema=0;
+  var night=nightMode(),budget=night?34:46,d=new Date(),hh=d.getHours();
+  var items=[],spent=0,etichete=0,fundaluri=0;
   function add(label,txt,keys){
     var dd=durKeys(keys)||txt.length/14;
     if(items.length&&spent+dd>budget)return false;
-    items.push([label,txt,keys]);spent+=dd;
-    if(tema&&(TTEME[txt]||[]).indexOf(tema)>=0)peTema++;
-    return true}
-  // deschidere: ident de perioada sau jingle
-  var qp=QP[part(hh)]||[];
-  var op=null,opLabel='JINGLE';
-  if(qp.length&&Math.random()<.35){op=pickTxt(qp);opLabel='RADIO CRĂCIUN'}
-  if(!op){var JL=(JGN.length&&Math.random()<.2)?JGN:JG.concat(JGP[part(hh)]);op=pot(JL)||pickTxt(JL);opLabel='JINGLE'}
-  if(op)add(opLabel,op,TK[op]);
-  // miez, in ordinea registrului: serios -> ironic
-  var scara=[['BULETIN DE LA POLUL NORD',NW,.80],['RECLAMĂ',AD,.70],['MESAJ DE SĂRBĂTORI',null,.45],['DICȚIONARUL DE DECEMBRIE',DICT,.60]];
-  var pus=0,maxMiez=night?2:3;
-  for(var i=0;i<scara.length&&pus<maxMiez;i++){
+    if(cuFundal(keys)){ if(fundaluri||items.length)return false; fundaluri++ }
+    if(areEticheta(txt)){ if(etichete)return false; etichete++ }
+    items.push([label,txt,keys]);spent+=dd;return true}
+  function pot(bank){ if(!bank||!bank.length)return null; return pickTxt(bank) }
+  // 1. semnatura: un singur clip cu fundal, doar pe primul loc
+  if(Math.random()<.6){
+    var qp=QP[part(hh)]||[];
+    var op=(qp.length&&Math.random()<.4)?pickTxt(qp):null,lab='RADIO CRĂCIUN';
+    if(!op){var JL=(JGN.length&&Math.random()<.2)?JGN:JG.concat(JGP[part(hh)]);op=pickTxt(JL);lab='JINGLE'}
+    if(op)add(lab,op,TK[op]);
+  }
+  // 2. ieşirea din piesa de dinainte, in vocea prezentatorului
+  var kp=pv?songKey(pv):null;
+  if(kp&&Math.random()<.9){
+    var oi=Math.floor(Math.random()*LO.length);
+    add('LA MICROFON',LO[oi]+' '+pv[1]+', cu '+pv[2]+'.',[LOK[oi],kp]);
+  }
+  // 3. miezul, doar voce curata, serios spre ironic
+  var scara=[['BULETIN DE LA POLUL NORD',NW,.75],['MESAJ DE SĂRBĂTORI',null,.55],['LA MICROFON',LS,.85]];
+  for(var i=0;i<scara.length;i++){
     if(Math.random()>scara[i][2])continue;
     var label=scara[i][0],t=null,keys=null;
     if(label==='MESAJ DE SĂRBĂTORI'){
@@ -484,14 +490,16 @@ async function bigBreak(){
       var raw=pot(SL);
       if(raw){keys=keysFor(raw,kd);t=raw.replace('{N}',dtxt(kd))}
     } else { t=pot(scara[i][1]); keys=t?TK[t]:null }
-    if(t&&add(label,t,keys))pus++;
+    if(t&&!cuFundal(keys))add(label,t,keys);
   }
-  // final: replica de prezentator, poanta
-  if(LS.length&&Math.random()<(night?.35:.75)){var lt=pot(LS);if(lt)add('LA MICROFON',lt,TK[lt])}
-  // predarea catre muzica
+  // 4. o legatura scurta, apoi predarea
+  if(items.length<3&&LS.length){var lt2=pot(LS);if(lt2&&!cuFundal(TK[lt2]))add('LA MICROFON',lt2,TK[lt2])}
+  if(items.length<3&&NW.length){var nt2=pot(NW);if(nt2)add('BULETIN DE LA POLUL NORD',nt2,TK[nt2])}
+  if(Math.random()<.5){var ri=Math.floor(Math.random()*LR.length);add('LA MICROFON',LR[ri],[LRK[ri]])}
   var ii=Math.floor(Math.random()*LI.length),kn=songKey(nx);
   items.push(['LA MICROFON',LI[ii]+' '+nx[1]+', cu '+nx[2]+'.',kn?[LIK[ii],kn]:null]);
-  window.__lastBloc={tema:tema,peTema:peTema,sec:Math.round(spent),items:items.map(function(x){return [x[0],x[1],Math.round(durKeys(x[2])*10)/10]})};
+  window.__lastBloc={sec:Math.round(spent),fundaluri:fundaluri,etichete:etichete,
+    items:items.map(function(x){return [x[0],x[1],Math.round(durKeys(x[2])*10)/10,cuFundal(x[2])?'fundal':'curat']})};
   for(var i=0;i<items.length;i++){
     if(!running)return;
     await announce(items[i][0],items[i][1],items[i][2],i===items.length-1);
