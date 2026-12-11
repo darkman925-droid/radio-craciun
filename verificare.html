@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Verificare piese noi</title>
+<style>body{font:15px system-ui;background:#111;color:#eee;margin:0;padding:14px}
+h1{font-size:17px}#s{font-size:15px;margin:10px 0;padding:10px;background:#1b1b1b;border-radius:8px}
+li{margin:3px 0}.ok{color:#6bbf72}.bad{color:#e06b63}#p{position:absolute;left:-9999px}</style></head><body>
+<h1>Verificare: se pot reda încorporat?</h1><div id="s">pornesc...</div><ul id="l"></ul><div id="p"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+var L=[{"v": "cGlrJTH34IU", "a": "Jona Lewie", "t": "Stop the Cavalry"}, {"v": "asJ10KUdcZk", "a": "Queen", "t": "Thank God It's Christmas"}, {"v": "cZTcQLj8BBA", "a": "Chris de Burgh", "t": "A Spaceman Came Travelling"}, {"v": "rqi2lgOfF5g", "a": "Johnny Mathis", "t": "When a Child Is Born"}, {"v": "QbNFVSRET2c", "a": "Darlene Love", "t": "All Alone on Christmas"}, {"v": "BiJ6I58hSy0", "a": "Gabriella Cilmi", "t": "Warm This Winter"}, {"v": "0Jl-pan3NYo", "a": "The Crystals", "t": "Rudolph the Red-Nosed Reindeer"}, {"v": "xrxvHpKI9-0", "a": "Donny Hathaway", "t": "This Christmas"}, {"v": "SRTNVzeiqUk", "a": "Chuck Berry", "t": "Run Rudolph Run"}, {"v": "ESIEG6gFcsQ", "a": "Goo Goo Dolls", "t": "Have Yourself a Merry Little Christmas"}, {"v": "dTeHJUkZcz4", "a": "Dean Martin", "t": "It's Beginning to Look a Lot Like Christmas"}, {"v": "G7461Gf60ug", "a": "Kelly Clarkson", "t": "Santa, Can't You Hear Me"}, {"v": "1pbxeU9cuHM", "a": "Sabrina Carpenter", "t": "white xmas"}, {"v": "clw4pzaHp0g", "a": "George Strait", "t": "Christmas Cookies"}, {"v": "nE_znSndRuQ", "a": "Olivia Rodrigo", "t": "take me home (4 christmas)"}, {"v": "6scJdgM0k7Q", "a": "Ștefan Bănică Jr.", "t": "Doar o dată-i Crăciunul"}, {"v": "3XunIOEajvo", "a": "Ștefan Bănică Jr.", "t": "Doar un Crăciun cu tine"}, {"v": "ALoPRQFHaM4", "a": "Fuego", "t": "Împodobește, mamă, bradul"}, {"v": "NwEPtt2w4dg", "a": "Ștefan Hrușcă", "t": "Afară ninge liniștit"}, {"v": "WJF5McGhefY", "a": "Andre", "t": "Moșule, ce tânăr ești"}, {"v": "jTvA7sGFqws", "a": "Delia", "t": "Fulg"}, {"v": "Ce8J2_YaO88", "a": "Andreea Bălan", "t": "Fantezia de iarnă"}, {"v": "EqZOLRHM9LY", "a": "Mira", "t": "Drăguț de sărbători"}, {"v": "dFn2x8fh86w", "a": "Andra", "t": "Din ceruri ninge alb"}, {"v": "LW6C2M9tj6k", "a": "Keo & Alexandra Ungureanu", "t": "Cel mai frumos cadou"}, {"v": "JWIVSGE5QAA", "a": "Inna", "t": "I Need You for Christmas"}, {"v": "a2itSc99ngM", "a": "Ducu Bertzi", "t": "Seara de Crăciun"}, {"v": "5EP9nEhJOc4", "a": "Ducu Bertzi", "t": "Pe podele de nuiele"}, {"v": "VGG852nlnwA", "a": "Cargo", "t": "Steaua"}, {"v": "5VShwwWDDoo", "a": "Ștefan Hrușcă", "t": "Linu-i lin"}, {"v": "ec92wcIFwn4", "a": "Ștefan Hrușcă", "t": "Cerul și pământul"}, {"v": "8iFm_1o2yUA", "a": "Ștefan Hrușcă", "t": "Flori de măr"}, {"v": "uOVC2Dhp2mQ", "a": "Paula Seling", "t": "Astăzi s-a născut Hristos"}, {"v": "cYjxJe12ZZY", "a": "Corul Madrigal", "t": "Domn, Domn să-nălțăm"}, {"v": "RZzntDsxRiU", "a": "Ștefan Bănică Jr.", "t": "O, brad frumos"}, {"v": "CxAOsgTdAuM", "a": "Paula Seling", "t": "Trei păstori"}, {"v": "B7eNuLc0tzg", "a": "Ștefan Bănică Jr.", "t": "Zori de zi"}];
+var i=0,ok=0,bad=[],pl=null;
+function onYouTubeIframeAPIReady(){
+  var d=document.createElement('div');d.id='yt';document.getElementById('p').appendChild(d);
+  pl=new YT.Player('yt',{height:'200',width:'200',videoId:L[0].v,
+    events:{onReady:function(){next(true)},onError:function(e){next(false,e.data)}}});
+}
+var started=false;
+function next(good,code){
+  if(started){ if(good)ok++; else bad.push(L[i].a+' — '+L[i].t+' (cod '+code+')');
+    var li=document.createElement('li');li.className=good?'ok':'bad';
+    li.textContent=(good?'OK   ':'EŞEC ')+L[i].a+' — '+L[i].t+(good?'':' [cod '+code+']');
+    document.getElementById('l').appendChild(li);
+    i++;
+  } else { started=true; }
+  document.getElementById('s').textContent='verificate '+i+' din '+L.length+' · reuşite '+ok+' · eşecuri '+bad.length+(i>=L.length?' — GATA':'');
+  if(i>=L.length){document.getElementById('s').textContent='GATA: '+ok+' bune, '+bad.length+' problema'+(bad.length?': '+bad.join(' | '):'');return}
+  try{pl.loadVideoById(L[i].v)}catch(e){next(false,'x')}
+  clearTimeout(window._t);window._t=setTimeout(function(){next(true)},2500);
+}
+</script></body></html>
