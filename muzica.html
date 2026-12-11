@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio Crăciun — lista de muzică</title>
+<style>
+:root{--bg:#0f1512;--card:#17201b;--line:#243029;--tx:#e8efe9;--dim:#8fa396;--gold:#d9b25f;--red:#b4433c;--grn:#4f8a5b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 0 110px}
+header{padding:22px 18px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1b2620,#0f1512)}
+h1{margin:0 0 6px;font-size:21px;letter-spacing:.2px}
+header p{margin:0;color:var(--dim);font-size:14px}
+section{padding:16px 14px 6px;max-width:760px;margin:0 auto}
+h2{font-size:17px;margin:18px 0 4px;color:var(--gold)}
+h2 .sub{display:block;color:var(--dim);font-size:13.5px;font-weight:400;margin-top:4px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.cnt{color:var(--gold);font-weight:700}
+.it{display:grid;grid-template-columns:26px 1fr;gap:2px 10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:7px;cursor:pointer}
+.it:has(input:checked){border-color:var(--grn);background:#19251d}
+.it input{grid-row:1/3;width:20px;height:20px;accent-color:var(--grn);margin-top:2px}
+.tx{font-size:15px}
+.me{font-size:12.5px;color:var(--dim)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#121a15;border-top:1px solid var(--line);padding:11px 14px;display:flex;gap:10px;align-items:center}
+.bar .st{flex:1;font-size:13.5px;color:var(--dim)}
+button{font:inherit;font-size:14px;padding:10px 15px;border-radius:9px;border:1px solid var(--line);background:#1d2a22;color:var(--tx);cursor:pointer}
+button.p{background:var(--grn);border-color:var(--grn);color:#071008;font-weight:600}
+.tools{display:flex;gap:8px;margin:10px 0 4px}
+.tools button{font-size:13px;padding:7px 11px}
+pre{white-space:pre-wrap;background:#0b120e;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;color:#cfe0d4;max-height:42vh;overflow:auto}
+.note{background:#1a1510;border:1px solid #3a2d18;border-left:3px solid var(--gold);border-radius:8px;padding:11px 13px;font-size:13.5px;color:#e4d6ba;margin:12px 0}
+</style></head><body>
+<header><h1>Lista de muzică — ce intră în grilă</h1>
+<p>Bifează ce vrei. Jos apeși „Pregăteşte răspunsul”, copiezi şi-mi trimiți.</p></header>
+
+<section>
+<h2>1. Hituri pe care le ai deja, dar puse la altă categorie
+<span class="sub">Categoria „hituri” acoperă 29% din emisie, dar are doar 15 piese, deci fiecare se aude de circa 3 ori mai des decât restul. Mutate aici, devin 38 și fiecare se aude de 21 de ori în loc de 53 (măsurat pe 3000 de piese). Nicio piesă nouă, nicio căutare. Rangul e din topul de difuzări radio.</span></h2>
+<div class="tools"><button onclick="setAll('m',1)">bifează tot</button><button onclick="setAll('m',0)">debifează tot</button></div>
+<label class="it"><input type="checkbox" class="m" data-v="94Ye-3C1FC8" checked>
+<span class="tx"><b>Paul McCartney</b> — Wonderful Christmastime</span>
+<span class="me">airplay #2 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="AN_R4pR1hck" checked>
+<span class="tx"><b>Andy Williams</b> — It&#x27;s the Most Wonderful Time of the Year</span>
+<span class="me">airplay #3 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="sc0sSu6pwU4" checked>
+<span class="tx"><b>Elton John</b> — Step into Christmas</span>
+<span class="me">airplay #6 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="8JhBG5UyYP8" checked>
+<span class="tx"><b>John Lennon &amp; Yoko Ono</b> — Happy Xmas (War Is Over)</span>
+<span class="me">airplay #10 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="j9jbdgZidu8" checked>
+<span class="tx"><b>The Pogues &amp; Kirsty MacColl</b> — Fairytale of New York</span>
+<span class="me">airplay #12 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="YfF10ow4YEo" checked>
+<span class="tx"><b>Kelly Clarkson</b> — Underneath the Tree</span>
+<span class="me">airplay #14 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="H-j57M4JSQ4" checked>
+<span class="tx"><b>Ed Sheeran &amp; Elton John</b> — Merry Christmas</span>
+<span class="me">airplay #15 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="XZTzai1H9DM" checked>
+<span class="tx"><b>The Ronettes</b> — Sleigh Ride</span>
+<span class="me">airplay #17 · acum colinde</span></label><label class="it"><input type="checkbox" class="m" data-v="oGoFhyVtQfE" checked>
+<span class="tx"><b>Nat King Cole</b> — The Christmas Song</span>
+<span class="me">airplay #18 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="sXIQK8lcOOc" checked>
+<span class="tx"><b>Leona Lewis</b> — One More Sleep</span>
+<span class="me">airplay #19 · acum modern</span></label><label class="it"><input type="checkbox" class="m" data-v="FhzNmEQg0EI" checked>
+<span class="tx"><b>Greg Lake</b> — I Believe in Father Christmas</span>
+<span class="me">airplay #23 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="BvUPVzhlax8" checked>
+<span class="tx"><b>The Carpenters</b> — Merry Christmas Darling</span>
+<span class="me">airplay #26 · acum colinde</span></label><label class="it"><input type="checkbox" class="m" data-v="z1rYmzQ8C9Q" checked>
+<span class="tx"><b>Coldplay</b> — Christmas Lights</span>
+<span class="me">airplay #27 · acum modern</span></label><label class="it"><input type="checkbox" class="m" data-v="v5ryZdpEHqM" checked>
+<span class="tx"><b>Bing Crosby</b> — White Christmas</span>
+<span class="me">airplay #29 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="NJ6kJ7GWtv0" checked>
+<span class="tx"><b>Mud</b> — Lonely This Christmas</span>
+<span class="me">airplay #30 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="mBycW6iu8GM" checked>
+<span class="tx"><b>Michael Bublé</b> — Christmas (Baby Please Come Home)</span>
+<span class="me">airplay #31 · acum modern</span></label><label class="it"><input type="checkbox" class="m" data-v="i1LETTN5n9I" checked>
+<span class="tx"><b>East 17</b> — Stay Another Day</span>
+<span class="me">airplay #32 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="cmm1gt_2SkQ" checked>
+<span class="tx"><b>Boney M.</b> — Mary&#x27;s Boy Child</span>
+<span class="me">airplay #34 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="EihSq8oxMgM" checked>
+<span class="tx"><b>Cliff Richard</b> — Mistletoe and Wine</span>
+<span class="me">airplay #35 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="4kH0VI8er_w" checked>
+<span class="tx"><b>The Pretenders</b> — 2000 Miles</span>
+<span class="me">airplay #36 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="QJ5DOWPGxwg" checked>
+<span class="tx"><b>Michael Bublé</b> — It&#x27;s Beginning to Look a Lot Like Christmas</span>
+<span class="me">airplay #38 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="qlWp9B7hr3A" checked>
+<span class="tx"><b>Ariana Grande</b> — Santa Tell Me</span>
+<span class="me">airplay #39 · acum standarde</span></label><label class="it"><input type="checkbox" class="m" data-v="E_hcT51Fo-8" checked>
+<span class="tx"><b>Gene Autry</b> — Here Comes Santa Claus</span>
+<span class="me">top SUA · acum colinde</span></label>
+</section>
+
+<section>
+<h2>2. Piese noi, de adăugat
+<span class="sub">Alese din topurile de difuzări (europene, americane şi româneşti), niciuna nu e deja în bibliotecă. Bifează-le pe cele care-ţi plac; după ce-mi spui, caut pentru fiecare varianta <b>audio-only</b>, nu videoclip.</span></h2>
+<h3>hituri <span class="cnt">13</span></h3><label class="it"><input type="checkbox" class="n" data-i="0">
+<span class="tx"><b>Queen</b> — Thank God It&#x27;s Christmas</span>
+<span class="me">airplay EU #16</span></label><label class="it"><input type="checkbox" class="n" data-i="1">
+<span class="tx"><b>Jona Lewie</b> — Stop the Cavalry</span>
+<span class="me">airplay EU #22</span></label><label class="it"><input type="checkbox" class="n" data-i="2">
+<span class="tx"><b>Chris de Burgh</b> — A Spaceman Came Travelling</span>
+<span class="me">airplay EU #28</span></label><label class="it"><input type="checkbox" class="n" data-i="4">
+<span class="tx"><b>Darlene Love</b> — All Alone on Christmas</span>
+<span class="me">airplay EU #21</span></label><label class="it"><input type="checkbox" class="n" data-i="5">
+<span class="tx"><b>Gabriella Cilmi</b> — Warm This Winter</span>
+<span class="me">airplay EU #37</span></label><label class="it"><input type="checkbox" class="n" data-i="6">
+<span class="tx"><b>The Crystals</b> — Rudolph the Red-Nosed Reindeer</span>
+<span class="me">airplay EU #40</span></label><label class="it"><input type="checkbox" class="n" data-i="7">
+<span class="tx"><b>Donny Hathaway</b> — This Christmas</span>
+<span class="me">airplay US #9</span></label><label class="it"><input type="checkbox" class="n" data-i="10">
+<span class="tx"><b>Chuck Berry</b> — Run Rudolph Run</span>
+<span class="me">clasic de rotaţie</span></label><label class="it"><input type="checkbox" class="n" data-i="15">
+<span class="tx"><b>Ștefan Bănică Jr.</b> — Doar o dată-i Crăciunul</span>
+<span class="me">hit românesc de rotaţie</span></label><label class="it"><input type="checkbox" class="n" data-i="16">
+<span class="tx"><b>Ștefan Bănică Jr.</b> — Doar un Crăciun cu tine</span>
+<span class="me">hit românesc de rotaţie</span></label><label class="it"><input type="checkbox" class="n" data-i="17">
+<span class="tx"><b>Fuego</b> — Împodobește, mamă, bradul</span>
+<span class="me">locul 1 în topul românesc</span></label><label class="it"><input type="checkbox" class="n" data-i="18">
+<span class="tx"><b>Ștefan Hrușcă</b> — Afară ninge liniștit</span>
+<span class="me">locul 2 în topul românesc</span></label><label class="it"><input type="checkbox" class="n" data-i="19">
+<span class="tx"><b>Andre</b> — Moșule, ce tânăr ești</span>
+<span class="me">top melodii româneşti de Crăciun</span></label><h3>modern <span class="cnt">12</span></h3><label class="it"><input type="checkbox" class="n" data-i="8">
+<span class="tx"><b>Goo Goo Dolls</b> — Have Yourself a Merry Little Christmas</span>
+<span class="me">cea mai difuzată piesă din anii 2020</span></label><label class="it"><input type="checkbox" class="n" data-i="11">
+<span class="tx"><b>Kelly Clarkson</b> — Santa, Can&#x27;t You Hear Me</span>
+<span class="me">top ASCAP noi clasice</span></label><label class="it"><input type="checkbox" class="n" data-i="12">
+<span class="tx"><b>Sabrina Carpenter</b> — White Christmas</span>
+<span class="me">noutate 2026 la radio</span></label><label class="it"><input type="checkbox" class="n" data-i="14">
+<span class="tx"><b>Olivia Rodrigo</b> — take me home (4 christmas)</span>
+<span class="me">noutate 2026</span></label><label class="it"><input type="checkbox" class="n" data-i="20">
+<span class="tx"><b>Delia</b> — Fulg</span>
+<span class="me">top artişti români</span></label><label class="it"><input type="checkbox" class="n" data-i="21">
+<span class="tx"><b>Andreea Bălan</b> — Fantezia de iarnă</span>
+<span class="me">top artişti români</span></label><label class="it"><input type="checkbox" class="n" data-i="22">
+<span class="tx"><b>Mira</b> — Drăguț de sărbători</span>
+<span class="me">top artişti români</span></label><label class="it"><input type="checkbox" class="n" data-i="23">
+<span class="tx"><b>Andra</b> — Din ceruri ninge alb</span>
+<span class="me">top artişti români</span></label><label class="it"><input type="checkbox" class="n" data-i="24">
+<span class="tx"><b>Keo &amp; Alexandra Ungureanu</b> — Cel mai frumos cadou</span>
+<span class="me">top artişti români</span></label><label class="it"><input type="checkbox" class="n" data-i="25">
+<span class="tx"><b>Inna</b> — I Need You for Christmas</span>
+<span class="me">top artişti români</span></label><label class="it"><input type="checkbox" class="n" data-i="28">
+<span class="tx"><b>Cargo</b> — Steaua</span>
+<span class="me">colind rock, playlist românesc</span></label><label class="it"><input type="checkbox" class="n" data-i="36">
+<span class="tx"><b>Ștefan Bănică Jr.</b> — Zori de zi</span>
+<span class="me">playlist colinde româneşti</span></label><h3>standarde <span class="cnt">4</span></h3><label class="it"><input type="checkbox" class="n" data-i="3">
+<span class="tx"><b>Johnny Mathis</b> — When a Child Is Born</span>
+<span class="me">airplay EU #25</span></label><label class="it"><input type="checkbox" class="n" data-i="9">
+<span class="tx"><b>Dean Martin</b> — It&#x27;s Beginning to Look a Lot Like Christmas</span>
+<span class="me">înregistrare nouă, intrată rapid la radio</span></label><label class="it"><input type="checkbox" class="n" data-i="26">
+<span class="tx"><b>Ducu Bertzi</b> — Seara de Crăciun</span>
+<span class="me">playlist colinde româneşti</span></label><label class="it"><input type="checkbox" class="n" data-i="27">
+<span class="tx"><b>Ducu Bertzi</b> — Pe podele de nuiele</span>
+<span class="me">top melodii româneşti</span></label><h3>colinde <span class="cnt">4</span></h3><label class="it"><input type="checkbox" class="n" data-i="32">
+<span class="tx"><b>Paula Seling</b> — Astăzi s-a născut Hristos</span>
+<span class="me">colind în top</span></label><label class="it"><input type="checkbox" class="n" data-i="33">
+<span class="tx"><b>Corul Madrigal</b> — Domn, Domn să-nălțăm</span>
+<span class="me">colind în top</span></label><label class="it"><input type="checkbox" class="n" data-i="34">
+<span class="tx"><b>Andra</b> — O, brad frumos</span>
+<span class="me">colind în top</span></label><label class="it"><input type="checkbox" class="n" data-i="35">
+<span class="tx"><b>Paula Seling</b> — Trei păstori</span>
+<span class="me">album colinde</span></label><h3>liniştit <span class="cnt">3</span></h3><label class="it"><input type="checkbox" class="n" data-i="29">
+<span class="tx"><b>Ștefan Hrușcă</b> — Linu-i lin</span>
+<span class="me">album Hrușcă</span></label><label class="it"><input type="checkbox" class="n" data-i="30">
+<span class="tx"><b>Ștefan Hrușcă</b> — Cerul și pământul</span>
+<span class="me">album Hrușcă</span></label><label class="it"><input type="checkbox" class="n" data-i="31">
+<span class="tx"><b>Ștefan Hrușcă</b> — Flori de măr</span>
+<span class="me">album Hrușcă</span></label><h3>familie <span class="cnt">1</span></h3><label class="it"><input type="checkbox" class="n" data-i="13">
+<span class="tx"><b>George Strait</b> — Christmas Cookies</span>
+<span class="me">noutate 2026 la radio</span></label>
+<div class="note">Pentru linkurile noi am nevoie de acces la youtube.com din mediul meu de lucru: pe claude.ai, Settings → Capabilities, adaugă <b>youtube.com</b> la domeniile permise. Fără asta pot face mutările de la punctul 1, dar nu pot aduce piese noi.</div>
+</section>
+
+<section id="out" style="display:none"><h2>Răspunsul de copiat</h2><pre id="res"></pre>
+<div class="tools"><button class="p" onclick="cp()">copiază</button></div></section>
+
+<div class="bar"><span class="st" id="st"></span><button class="p" onclick="go()">Pregăteşte răspunsul</button></div>
+<script>
+var MUT=[{"v": "94Ye-3C1FC8", "a": "Paul McCartney", "t": "Wonderful Christmastime"}, {"v": "AN_R4pR1hck", "a": "Andy Williams", "t": "It's the Most Wonderful Time of the Year"}, {"v": "sc0sSu6pwU4", "a": "Elton John", "t": "Step into Christmas"}, {"v": "8JhBG5UyYP8", "a": "John Lennon & Yoko Ono", "t": "Happy Xmas (War Is Over)"}, {"v": "j9jbdgZidu8", "a": "The Pogues & Kirsty MacColl", "t": "Fairytale of New York"}, {"v": "YfF10ow4YEo", "a": "Kelly Clarkson", "t": "Underneath the Tree"}, {"v": "H-j57M4JSQ4", "a": "Ed Sheeran & Elton John", "t": "Merry Christmas"}, {"v": "XZTzai1H9DM", "a": "The Ronettes", "t": "Sleigh Ride"}, {"v": "oGoFhyVtQfE", "a": "Nat King Cole", "t": "The Christmas Song"}, {"v": "sXIQK8lcOOc", "a": "Leona Lewis", "t": "One More Sleep"}, {"v": "FhzNmEQg0EI", "a": "Greg Lake", "t": "I Believe in Father Christmas"}, {"v": "BvUPVzhlax8", "a": "The Carpenters", "t": "Merry Christmas Darling"}, {"v": "z1rYmzQ8C9Q", "a": "Coldplay", "t": "Christmas Lights"}, {"v": "v5ryZdpEHqM", "a": "Bing Crosby", "t": "White Christmas"}, {"v": "NJ6kJ7GWtv0", "a": "Mud", "t": "Lonely This Christmas"}, {"v": "mBycW6iu8GM", "a": "Michael Bublé", "t": "Christmas (Baby Please Come Home)"}, {"v": "i1LETTN5n9I", "a": "East 17", "t": "Stay Another Day"}, {"v": "cmm1gt_2SkQ", "a": "Boney M.", "t": "Mary's Boy Child"}, {"v": "EihSq8oxMgM", "a": "Cliff Richard", "t": "Mistletoe and Wine"}, {"v": "4kH0VI8er_w", "a": "The Pretenders", "t": "2000 Miles"}, {"v": "QJ5DOWPGxwg", "a": "Michael Bublé", "t": "It's Beginning to Look a Lot Like Christmas"}, {"v": "qlWp9B7hr3A", "a": "Ariana Grande", "t": "Santa Tell Me"}, {"v": "E_hcT51Fo-8", "a": "Gene Autry", "t": "Here Comes Santa Claus"}];
+var CAND=[{"a": "Queen", "t": "Thank God It's Christmas", "c": "P"}, {"a": "Jona Lewie", "t": "Stop the Cavalry", "c": "P"}, {"a": "Chris de Burgh", "t": "A Spaceman Came Travelling", "c": "P"}, {"a": "Johnny Mathis", "t": "When a Child Is Born", "c": "A"}, {"a": "Darlene Love", "t": "All Alone on Christmas", "c": "P"}, {"a": "Gabriella Cilmi", "t": "Warm This Winter", "c": "P"}, {"a": "The Crystals", "t": "Rudolph the Red-Nosed Reindeer", "c": "P"}, {"a": "Donny Hathaway", "t": "This Christmas", "c": "P"}, {"a": "Goo Goo Dolls", "t": "Have Yourself a Merry Little Christmas", "c": "M"}, {"a": "Dean Martin", "t": "It's Beginning to Look a Lot Like Christmas", "c": "A"}, {"a": "Chuck Berry", "t": "Run Rudolph Run", "c": "P"}, {"a": "Kelly Clarkson", "t": "Santa, Can't You Hear Me", "c": "M"}, {"a": "Sabrina Carpenter", "t": "White Christmas", "c": "M"}, {"a": "George Strait", "t": "Christmas Cookies", "c": "F"}, {"a": "Olivia Rodrigo", "t": "take me home (4 christmas)", "c": "M"}, {"a": "Ștefan Bănică Jr.", "t": "Doar o dată-i Crăciunul", "c": "P"}, {"a": "Ștefan Bănică Jr.", "t": "Doar un Crăciun cu tine", "c": "P"}, {"a": "Fuego", "t": "Împodobește, mamă, bradul", "c": "P"}, {"a": "Ștefan Hrușcă", "t": "Afară ninge liniștit", "c": "P"}, {"a": "Andre", "t": "Moșule, ce tânăr ești", "c": "P"}, {"a": "Delia", "t": "Fulg", "c": "M"}, {"a": "Andreea Bălan", "t": "Fantezia de iarnă", "c": "M"}, {"a": "Mira", "t": "Drăguț de sărbători", "c": "M"}, {"a": "Andra", "t": "Din ceruri ninge alb", "c": "M"}, {"a": "Keo & Alexandra Ungureanu", "t": "Cel mai frumos cadou", "c": "M"}, {"a": "Inna", "t": "I Need You for Christmas", "c": "M"}, {"a": "Ducu Bertzi", "t": "Seara de Crăciun", "c": "A"}, {"a": "Ducu Bertzi", "t": "Pe podele de nuiele", "c": "A"}, {"a": "Cargo", "t": "Steaua", "c": "M"}, {"a": "Ștefan Hrușcă", "t": "Linu-i lin", "c": "I"}, {"a": "Ștefan Hrușcă", "t": "Cerul și pământul", "c": "I"}, {"a": "Ștefan Hrușcă", "t": "Flori de măr", "c": "I"}, {"a": "Paula Seling", "t": "Astăzi s-a născut Hristos", "c": "G"}, {"a": "Corul Madrigal", "t": "Domn, Domn să-nălțăm", "c": "G"}, {"a": "Andra", "t": "O, brad frumos", "c": "G"}, {"a": "Paula Seling", "t": "Trei păstori", "c": "G"}, {"a": "Ștefan Bănică Jr.", "t": "Zori de zi", "c": "M"}];
+var K='rc_muzica_v1';
+function all(cl){return [].slice.call(document.querySelectorAll('input.'+cl))}
+function setAll(cl,v){all(cl).forEach(function(x){x.checked=!!v});save();st()}
+function st(){document.getElementById('st').textContent=
+  all('m').filter(function(x){return x.checked}).length+' mutări · '+
+  all('n').filter(function(x){return x.checked}).length+' piese noi';}
+function save(){try{localStorage.setItem(K,JSON.stringify({m:all('m').map(function(x){return x.checked}),n:all('n').map(function(x){return x.checked})}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(K)||'null');if(!d)return;
+  all('m').forEach(function(x,i){if(d.m&&d.m.length>i)x.checked=d.m[i]});
+  all('n').forEach(function(x,i){if(d.n&&d.n.length>i)x.checked=d.n[i]});}catch(e){}}
+document.addEventListener('change',function(e){if(e.target.matches('input')){save();st()}});
+function go(){
+  var m=[],n=[];
+  all('m').forEach(function(x,i){if(x.checked)m.push(MUT[i])});
+  all('n').forEach(function(x,i){if(x.checked)n.push(CAND[i])});
+  var L=[];
+  L.push('MUTĂRI ÎN HITURI: '+m.length+' din '+MUT.length);
+  m.forEach(function(x){L.push('  + '+x.a+' — '+x.t)});
+  if(m.length<MUT.length){L.push('NU muta:');
+    MUT.forEach(function(x,i){if(!all('m')[i].checked)L.push('  - '+x.a+' — '+x.t)})}
+  L.push('');
+  L.push('PIESE NOI DE ADĂUGAT: '+n.length+' din '+CAND.length);
+  n.forEach(function(x){L.push('  + ['+x.c+'] '+x.a+' — '+x.t)});
+  document.getElementById('res').textContent=L.join('\n');
+  document.getElementById('out').style.display='block';
+  document.getElementById('out').scrollIntoView({behavior:'smooth'});
+}
+function cp(){var t=document.getElementById('res').textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){alert('Copiat.')},function(){});
+  else{var r=document.createRange();r.selectNode(document.getElementById('res'));
+    getSelection().removeAllRanges();getSelection().addRange(r);alert('Selectat — apasă Copiază.')}}
+load();st();
+</script></body></html>
