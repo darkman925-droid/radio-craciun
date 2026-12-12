@@ -94,6 +94,7 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
     <label><input type="checkbox" class="cat" value="m" checked> Moderne</label>
     <label><input type="checkbox" class="cat" value="i" checked> Colinde</label>
     <label><input type="checkbox" class="cat" value="f" checked> Haios</label>
+    <label><input type="checkbox" class="cat" value="n" checked> Non-Crăciun</label>
     <label><input type="checkbox" class="cat" value="ro" checked> Românești</label>
     <button class="sm" id="shuf">🔀 Amestecă</button>
   </div>
@@ -191,7 +192,59 @@ var SONGS=[["2TA3IKH8Y5c","Dean Martin","Let It Snow","P",117,2],["9UeGgZVQXhc",
 ["hmf0LxK7jbM", "Augie Rios", "¿Dónde Está Santa Claus?", "F", 147, 3],
 ["jzGN_oh9fpo", "Ștefan Hrușcă", "Trei crai", "Ir", 268, 1],
 ["YzZPIlPYlOM", "Ștefan Hrușcă", "Sloboză-ne gazdă-n tindă", "Ir", 180, 2],
-["81wZCtcjr7w", "Ducu Bertzi", "Seara serilor", "Ar", 180, 1]];
+["81wZCtcjr7w", "Ducu Bertzi", "Seara serilor", "Ar", 180, 1],
+["R8xYWbRNzyA", "Queen", "Don't Stop Me Now", "N", 210, 3],
+["4hj8M8XZpis", "Europe", "The Final Countdown", "N", 310, 3],
+["KgNT7VLLYcw", "Elton John", "Your Song", "N", 244, 1],
+["PgagPdVM7bk", "Fleetwood Mac", "Dreams", "N", 258, 2],
+["k4V3Mo61fJM", "Coldplay", "Fix You", "N", 294, 1],
+["zp7NtW_hKJI", "Coldplay", "A Sky Full of Stars", "N", 275, 3],
+["2Vv-BfVoq4g", "Ed Sheeran", "Perfect", "N", 282, 1],
+["mZxwGnOz7ZQ", "Eurythmics", "Sweet Dreams (Are Made of This)", "N", 217, 2],
+["KLVq0IAzh1A", "Sting", "Fields of Gold", "N", 218, 1],
+["id2-K3daNRQ", "Whitney Houston", "I Wanna Dance with Somebody (Who Loves Me)", "N", 292, 3],
+["lDK9QqIzhwk", "Bon Jovi", "Livin' on a Prayer", "N", 249, 3],
+["6Q2mFw4VYBo", "U2", "With or Without You", "N", 297, 1],
+["8Afffdv5Tfg", "Tina Turner", "Simply the Best", "N", 334, 3],
+["IhP3J0j9JmY", "Imagine Dragons", "Believer", "N", 203, 3],
+["7Ya2U8XN_Zw", "Mark Ronson", "Uptown Funk", "N", 271, 3],
+["89Qg_gYqkys", "Dire Straits", "Sultans of Swing", "N", 351, 2],
+["yuFI5KSPAt4", "Red Hot Chili Peppers", "Snow (Hey Oh)", "N", 339, 2],
+["2CnUYMmEHrs", "Taylor Swift", "Snow On The Beach", "N", 230, 1],
+["vGJTaP6anOU", "Elvis Presley", "Can't Help Falling in Love", "N", 181, 1],
+["rS7Va0sBYAM", "Sade", "Smooth Operator", "N", 257, 1],
+["JpscHOoGIqQ", "Tracy Chapman", "Fast Car", "N", 297, 2],
+["XxuKucdwuZs", "Louis Armstrong", "What a Wonderful World", "N", 137, 1],
+["UZWmtxLiiFE", "Nat King Cole", "L-O-V-E", "N", 155, 2],
+["roX3xFJKF60", "Holograf", "Să nu-mi iei niciodată dragostea", "Nr", 304, 1],
+["3uoXY8HKBlM", "Smiley", "Acasă", "Nr", 234, 2],
+["dFYHz6fMAT4", "O-Zone", "De ce plâng chitarele", "Nr", 264, 2],
+["5y_KJAg8bHI", "Avicii", "Wake Me Up", "N", 252, 3],
+["_ovdm2yX4MA", "Avicii", "Levels", "N", 199, 3],
+["f2sv98d0gS4", "Faithless", "Insomnia", "N", 215, 3],
+["FM7MFYoylVs", "The Chainsmokers & Coldplay", "Something Just Like This", "N", 248, 2],
+["nbwn21TU4ec", "Queen", "Under Pressure", "N", 249, 2],
+["GuyGoiQkWAo", "Elton John", "Rocket Man", "N", 282, 1],
+["vx2u5uUu3DE", "Bon Jovi", "It's My Life", "N", 267, 3],
+["1avX1lX7gSs", "Tina Turner", "What's Love Got to Do with It", "N", 231, 2],
+["fSAN5d4ziok", "Sting", "Shape of My Heart", "N", 283, 1],
+["1k8craCGpgs", "Journey", "Don't Stop Believin'", "N", 251, 3],
+["TP_eAvRXtpM", "Toto", "Africa", "N", 296, 2],
+["btPJPFnesV4", "Survivor", "Eye of the Tiger", "N", 245, 3],
+["x4mVKe6dalg", "Depeche Mode", "Enjoy the Silence", "N", 373, 2],
+["1w7OgIMMRc4", "Guns N' Roses", "Sweet Child O' Mine", "N", 303, 3],
+["pKtLNYNWbBw", "Ben E. King", "Stand by Me", "N", 183, 1],
+["juezkQCB8Fc", "Holograf", "Cât de departe", "Nr", 186, 1],
+["7yMzt1Vrthw", "Faithless", "God Is a DJ", "N", 214, 3],
+["65EfTFUFDwI", "Faithless", "We Come 1", "N", 242, 3],
+["zVokojoF_lY", "Kansas", "Dust in the Wind", "N", 206, 1],
+["ozXZnwYTMbs", "Metallica", "Nothing Else Matters", "N", 389, 1],
+["gB9P0kpc1O4", "Linkin Park", "In the End", "N", 217, 3],
+["5L4YMKlpPog", "Depeche Mode", "Personal Jesus", "N", 298, 2],
+["tQj1kPmQXwE", "Marvin Gaye", "Let's Get It On", "N", 293, 1],
+["Xu3FTEmN-eg", "The Chemical Brothers", "Galvanize", "N", 224, 3],
+["l0i6jBM15Bg", "Fatboy Slim", "Right Here, Right Now", "N", 388, 3],
+["5rAOyh7YmEc", "Basement Jaxx", "Where's Your Head At", "N", 252, 3]];
 var JG=["Radio Crăciun, cele mai frumoase piese de iarnă.","Radio Crăciun. Cântecele pe care le știm cu toții.","Ești la Radio Crăciun. Aici nu se termină niciodată muzica de iarnă.","Aici e Radio Crăciun. Mereu cu zăpadă, chiar și când nu ninge.","Radio Crăciun. Sărbători fericite, pe orice frecvență.","Aici e Radio Crăciun, și Crăciunul nu pleacă nicăieri."];
 var JGP={"m":[],"d":[],"e":[],"n":["Noapte de iarnă, muzică blândă. Radio Crăciun."]};
 var SP=["Mai sunt {N} până la Crăciun, iar livrările „garantate până de sărbători” deja au primit mesaj de întârziere.", "Mai sunt {N} până la Crăciun, iar lockerul din cartier e plin până la refuz.", "Mai sunt {N} până la Crăciun, iar pachetele pregătite pentru rude deja ocupă jumătate din portbagaj și tot holul.", "Mai sunt {N} până la Crăciun. Cozonacul nu se face singur.","Mai sunt {N} până la Crăciun. E timpul să te gândești și la masa de sărbătoare."];
@@ -240,13 +293,13 @@ function part(h){return h>=6&&h<12?'m':h>=12&&h<18?'d':h>=18&&h<23?'e':'n'}
 function greet(h){var p=part(h);return p=='m'?'Bună dimineața':p=='d'?'Bună ziua':p=='e'?'Bună seara':'Noapte liniștită'}
 function ann(){return $('an').checked}
 var CLOCK={
- mor:['P','A','M','P','G','A~','P','F','M','P~','A','G','P','A','P','G'],
- day:['P','A','G','M','P','A~','G','P','F','P','M','A','G~','P','A','I'],
- drv:['P','A','P~','M','A','P','F','A','P','M','A~','P','G','P','A','G'],
- eve:['P','G','A','G~','M','P','A','G','I','P','A','G','P~','A','M','I'],
- nit:['I','G','I~','A','G','I','P','G','I','A','G~','I','G','A','I','P']};
+ mor:['P','N','M','P','N','A~','P','F','N','P~','A','N','P','N','P','N'],
+ day:['P','N','G','M','N','A~','G','P','F','P','M','N','G~','N','A','N'],
+ drv:['P','N','P~','M','N','P','F','A','N','M','A~','N','G','N','A','N'],
+ eve:['P','N','A','G~','N','P','A','G','N','P','A','N','P~','N','M','N'],
+ nit:['I','N','I~','A','N','I','P','G','N','A','G~','N','G','N','I','N']};
 var DPN={mor:'Morning Show',day:'Daytime',drv:'Drive Time',eve:'Seara',nit:'Program de noapte'};
-var GAP={P:2.5,A:6,G:7,M:6,I:8,F:7};
+var GAP={P:2.5,A:6,G:7,M:6,I:8,F:7,N:3.5};
 var lastP={},lastA={},lastTi={},clk=0,LOG=[];
 function lsGet(k,d){try{var v=localStorage.getItem('rc_'+k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem('rc_'+k,JSON.stringify(v))}catch(e){}}
@@ -306,7 +359,7 @@ function showLog(){
   var n=$('logn');if(n)n.textContent=LOG.length+' intrări, din '+(LOG.length?hhmm(LOG[0][0]):'-');
 }
 function dpart(){var h=new Date().getHours();return (h>=23||h<6)?'nit':h<10?'mor':h<16?'day':h<19?'drv':'eve'}
-var CATMAP={h:['P','A'],c:['G'],m:['M'],i:['I'],f:['F']};
+var CATMAP={h:['P','A'],c:['G'],m:['M'],i:['I'],f:['F'],n:['N']};
 function active(){
   var on={},ro=true;
   Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(x){
@@ -365,7 +418,7 @@ function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bi
 function resetQ(){q=[];qi=-1;clk=0;fill()}
 function showNext(){var h='',n=0,pp=pi,i=qi+1,L={ident:'Jingle',fact:'Știați că?',spot:'Mesaj de sărbători',link:'La microfon',news:'Buletin de la Polul Nord',horo:'Horoscop de sărbători',sport:'Direct de la masă',ad:'Reclamă',corr:'Corespondentul nostru'};while(n<9&&i<q.length){var CPP=CP();var k=CPP[pp%CPP.length];pp++;if(k=='track'){var s=q[i++];h+='<li><b>'+esc(s[2])+'</b> · '+esc(s[1])+'</li>';n++}else if(ann()){h+='<li style="color:#e8b95a">🔔 '+L[k]+'</li>';n++}}$('nextl').innerHTML=h||'<li>—</li>'}
 function refreshInfo(){var a=active(),c={};a.forEach(function(s){c[s[3][0]]=(c[s[3][0]]||0)+1});
-  $('info').textContent=a.length+' piese · '+DPN[dpart()]+' · heavy rotation '+(c.P||0)+', recurente '+(c.A||0)+', clasice '+(c.G||0)+', moderne '+(c.M||0)+', colinde '+(c.I||0)+', haioase '+(c.F||0);}
+  $('info').textContent=a.length+' piese · '+DPN[dpart()]+' · heavy rotation '+(c.P||0)+', recurente '+(c.A||0)+', clasice '+(c.G||0)+', moderne '+(c.M||0)+', colinde '+(c.I||0)+', haioase '+(c.F||0)+', non-Crăciun '+(c.N||0);}
 setInterval(function(){try{refreshInfo()}catch(e){}},600000);
 /* ---- voce + clopoței ---- */
 function loadVoices(){try{var v=speechSynthesis.getVoices()||[];var ro=v.filter(function(x){return /^ro([-_]|$)/i.test(x.lang)||/roman|român/i.test(x.name)});
@@ -514,7 +567,7 @@ function playIndex(i){
   var mine=cur;loadT=setTimeout(function(){if(running&&!busy&&cur===mine&&!mine.ok){$('st').textContent='Clipul nu pornește, trec mai departe…';playIndex(qi+1)}},16000);
   setTimeout(prepNext,3000);
 }
-function songKey(s){var i=SIDX[s[0]];return i===undefined?null:'t'+i}
+function songKey(s){var i=SIDX[s[0]];return (i===undefined||!VOXK['t'+i])?null:'t'+i}
 var LOK=['o0','o1','o2','o3','o4','o6','o7','o8','o9'],LIK=['i0','i1','i2','i3','i4','i5','i6','i7','i9'],LRK=['r0','r1','r2','r7','r8','r9','r10','r11','r12','r13','r15','r24','r25','r26','r27','r30'];
 var TEME={
  'cadouri':['cadou','ambalat','pung','hartie','lista','mos craciun','pachet','nasa','secret santa','neambalat'],
@@ -587,7 +640,7 @@ async function bigBreak(){
   if(items.length<3&&NW.length){var nt2=pot(NW);if(nt2)add('BULETIN DE LA POLUL NORD',nt2,TK[nt2])}
   if(Math.random()<.5){var ri=pickIdx(LR);add('LA MICROFON',LR[ri],[LRK[ri]])}
   var ii=pickIdx(LI),kn=songKey(nx);
-  items.push(['LA MICROFON',LI[ii]+' '+nx[1]+', cu '+nx[2]+'.',kn?[LIK[ii],kn]:null]);
+  if(kn)items.push(['LA MICROFON',LI[ii]+' '+nx[1]+', cu '+nx[2]+'.',[LIK[ii],kn]]);
   window.__lastBloc={sec:Math.round(spent),fundaluri:fundaluri,etichete:etichete,
     items:items.map(function(x){return [x[0],x[1],Math.round(durKeys(x[2])*10)/10,cuFundal(x[2])?'fundal':'curat']})};
   for(var i=0;i<items.length;i++){
@@ -607,7 +660,7 @@ async function linkBreak(){
     var lt=pickTxt(LS);
     if(lt){await announce('LA MICROFON',lt,TK[lt],true);return}
   }
-  if(shape!=='fwd'){txt=LO[oi]+' '+pv[1]+', cu '+pv[2]+'.';if(kp)keys.push(LOK[oi],kp)}
+  if(shape!=='fwd'&&kp){txt=LO[oi]+' '+pv[1]+', cu '+pv[2]+'.';keys.push(LOK[oi],kp)}
   if(shape==='full'||shape==='back'){txt+=(txt?' ':'')+LR[ri];keys.push(LRK[ri])}
   if(shape==='full'||shape==='back'){
     if(LS.length&&Math.random()<.45){var ex=pickTxt(LS);
@@ -617,8 +670,8 @@ async function linkBreak(){
       var ex2=pickTxt(SL2);
       if(ex2){var k2=keysFor(ex2,kd2);if(k2&&!cuFundal(k2)){txt+=(txt?' ':'')+ex2.replace('{N}',dtxt(kd2));keys=keys.concat(k2)}}}
   }
-  if(shape!=='back'){txt+=(txt?' ':'')+LI[ii]+' '+nx[1]+', cu '+nx[2]+'.';if(kn)keys.push(LIK[ii],kn)}
-  if(!kp||!kn)keys=null;
+  if(shape!=='back'&&kn){txt+=(txt?' ':'')+LI[ii]+' '+nx[1]+', cu '+nx[2]+'.';keys.push(LIK[ii],kn)}
+  if(!keys.length)return;
   await announce('LA MICROFON',txt,keys,true);
 }
 async function goNext(ovr){
