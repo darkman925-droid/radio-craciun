@@ -366,18 +366,21 @@ function showLog(){
 /* ---- REGIE: monitorizează jurnalul și corectează ordinea după oră ---- */
 var RG=[],RGL={mor:{gap:14,ad:2,news:2},day:{gap:18,ad:2,news:2},drv:{gap:14,ad:2,news:2},eve:{gap:18,ad:2,news:1},nit:{gap:30,ad:1,news:1}};
 var RGMUS={'MUZICĂ':1,'TĂIETURĂ':1,'ORA EXACTĂ':1};
+var RGJN=2;
+function rgJing(){try{if(!ann())return false;var n=0,i,e;for(i=LOG.length-1;i>=0&&n<RGJN;i--){e=LOG[i];if(e[1]=='TĂIETURĂ')continue;if(e[1]!='MUZICĂ')return false;n++}return n>=RGJN}catch(x){return false}}
 function rgNote(t){RG.push([Date.now(),t]);if(RG.length>60)RG=RG.slice(-60);try{showRegie()}catch(e){}}
 function rgStats(){var now=Date.now(),L=RGL[dpart()],c={},last=0,mus=0,i,e;
   for(i=LOG.length-1;i>=0;i--){e=LOG[i];if(now-e[0]>3600000)break;if(e[1]=='TĂIETURĂ')continue;
     if(RGMUS[e[1]]){if(e[1]=='MUZICĂ'&&!last)mus++;continue}
-    c[e[1]]=(c[e[1]]||0)+1;if(!last)last=e[0]}
-  if(!last){for(i=LOG.length-1;i>=0;i--){e=LOG[i];if(!RGMUS[e[1]]&&e[1]!='TĂIETURĂ'){last=e[0];break}}}
+    c[e[1]]=(c[e[1]]||0)+1;if(e[1]=='JINGLE')continue;if(!last)last=e[0]}
+  if(!last){for(i=LOG.length-1;i>=0;i--){e=LOG[i];if(!RGMUS[e[1]]&&e[1]!='TĂIETURĂ'&&e[1]!='JINGLE'){last=e[0];break}}}
   return {c:c,min:last?Math.round((now-last)/60000):999,mus:mus,L:L}}
 function regie(k){
   try{
     var st=rgStats(),L=st.L,nm={ad:'RECLAMĂ',news:'BULETIN DE LA POLUL NORD'};
     if(k=='ad'&&(st.c['RECLAMĂ']||0)>=L.ad){rgNote('reclamă amânată: deja '+st.c['RECLAMĂ']+' în ultima oră ('+DPN[dpart()]+')');return 'track'}
     if(k=='news'&&(st.c[nm.news]||0)>=L.news){rgNote('buletin amânat: deja '+st.c[nm.news]+' în ultima oră');return 'track'}
+    if(k=='track'&&rgJing()){return 'jing'}
     if(k=='track'&&st.mus>=2&&st.min>=L.gap&&ann()){rgNote('au trecut '+st.min+' min fără nicio intervenție ('+DPN[dpart()]+'): intră un bloc');return 'bloc'}
   }catch(e){}
   return k}
@@ -712,9 +715,12 @@ async function goNext(ovr){
     var d=new Date();
     if(lastHour<0)lastHour=d.getHours();
     if(d.getHours()!=lastHour){lastHour=d.getHours();
-      if(ann()){var hm=d.getMinutes(),hh=d.getHours(),hk=['g'+part(hh),'h'+hh];if(hm<1)hk.push('fix');else if(hm<=10)hk.push('m'+hm);hk.push('rc');hk=hk.concat(cdKeys());
-        await announce('ORA EXACTĂ',greet(hh)+'! Este ora '+hh+(hm<1?' fix':hm<=10?' și '+hm+(hm==1?' minut':' minute'):'')+'. Ești la Radio Crăciun. '+cdText(),hk)
-        if(HO.length&&Math.random()<.28){
+      if(ann()){var hm=d.getMinutes(),hh=d.getHours(),full=(hh==8||hh==12||hh==18),tm=(hm<1?' fix':hm<=10?' și '+hm+(hm==1?' minut':' minute'):''),
+          hk=full?['g'+part(hh),'h'+hh]:['h'+hh];
+        if(hm<1)hk.push('fix');else if(hm<=10)hk.push('m'+hm);
+        if(full){hk.push('rc');hk=hk.concat(cdKeys())}
+        await announce('ORA EXACTĂ',full?greet(hh)+'! Este ora '+hh+tm+'. Ești la Radio Crăciun. '+cdText():'Este ora '+hh+tm+'.',hk)
+        if(full&&HO.length&&Math.random()<.28){
           var pool=HO.filter(function(x){return hh>=x[1]&&hh<=x[2]}).map(function(x){return x[0]});
           if(pool.length){var hr=pickTxt(pool);if(hr)await announce('LA MICROFON',hr,TK[hr],true)}}
       }}
@@ -723,6 +729,7 @@ async function goNext(ovr){
       if(k=='track')break;
       if(!ann())continue;
       d=new Date();
+      if(k=='jing'){var jl=JG.concat(JGP[part(d.getHours())]||[]);var jj=pickTxt(jl);if(jj)await announce('JINGLE',jj,TK[jj]);continue}
       if(k=='link'){await linkBreak();continue}
       if(k=='bloc'){await bigBreak();continue}
       if(k=='dict'){var dq=pickTxt(DICT);if(!dq)continue;await announce('DICȚIONARUL DE DECEMBRIE',dq,TK[dq]);continue}
@@ -763,7 +770,7 @@ function tick(){
   if(dE<=t0+2)dE=0;
   if(dE>0){$('bar').style.width=Math.min(100,Math.max(0,(t-t0)/len*100))+'%';$('t1').textContent=fmt(Math.max(0,t-t0));$('t2').textContent=fmt(len)}
   if(dE>0&&rem<=0.15){goNext();return}
-  if(!xf&&!busy&&$('xf').checked&&len>30&&rem<=4.2&&rem>0.6&&CP()[pi%CP().length]==='track'&&q[qi+1]&&prepId===q[qi+1][0]){xfade();return}
+  if(!xf&&!busy&&$('xf').checked&&len>30&&rem<=4.2&&rem>0.6&&CP()[pi%CP().length]==='track'&&!rgJing()&&q[qi+1]&&prepId===q[qi+1][0]){xfade();return}
   if(!ovrDone&&ann()&&len>25&&rem<=7.5&&rem>1.2&&CP()[pi%CP().length]==='link'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
   var f=1,el=t-t0;if(el<1.2)f=Math.min(f,Math.max(0,el/1.2));if(dE>0&&rem<1.5)f=Math.min(f,Math.max(0,rem/1.5));
   if(Math.abs(f-fadeVol)>.02||f===1&&fadeVol!==1){fadeVol=f;setVol(userVol()*f)}
