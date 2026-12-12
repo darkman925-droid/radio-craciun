@@ -436,18 +436,21 @@ function active(){
 /* curba de energie pe momente ale zilei: pondere 1 lent, 2 mediu, 3 rapid (peste 0 = favorizat) */
 var ENW={mor:{1:-.15,2:.03,3:.05},day:{1:-.15,2:.08,3:0},drv:{1:-.2,2:0,3:.1},eve:{1:0,2:.08,3:-.1},nit:{1:.35,2:.08,3:-.35}};
 function enW(s){var w=ENW[dpart()];return 1+((w&&w[s[5]||2])||0)}
+var TIER={"7Ux2h2H313U":1,"E8gmARGvPlI":1,"X2LcVwRfH-w":1,"44bL90HP0Ys":1,"bXlk2q_kt3I":1,"yJ_m0lQ_k1c":1,"1qYz7rfgLWE":1,"NT8pIpzDX0g":1,"NJ6kJ7GWtv0":1,"asJ10KUdcZk":1,"2TA3IKH8Y5c":1,"AN_R4pR1hck":2,"UwY0VjJUzXQ":2,"v5ryZdpEHqM":2,"B6WnnZRSKYs":2,"uSjq7x67kzM":2,"RH-xd5bPKTA":2,"N8NcQzMQN_U":2,"94Ye-3C1FC8":2,"H-j57M4JSQ4":2,"oGoFhyVtQfE":2,"QJ5DOWPGxwg":2,"7Rv3wfwIVBc":2,"8JhBG5UyYP8":2,"0J7B0LAITtc":2,"ALoPRQFHaM4":2,"3XunIOEajvo":2,"ZWBZFnrILUA":2,"uA4STm4hx7Q":2,"sc0sSu6pwU4":2,"Mk_GmhD053E":2,"hLf0-lro8X8":2,"eXj6Z8jmxFI":2,"EihSq8oxMgM":2,"cmm1gt_2SkQ":2,"8ruKEf_R00o":2,"9UeGgZVQXhc":3,"n4oP0DhTpyQ":3,"E_hcT51Fo-8":3,"4EvZOXEoJ84":3,"XZTzai1H9DM":3,"YcEyf7z16X4":3,"BvUPVzhlax8":3,"GMAxyfK-8ZE":3,"j9jbdgZidu8":3,"FhzNmEQg0EI":3,"YfF10ow4YEo":3,"qlWp9B7hr3A":3,"z1rYmzQ8C9Q":3,"sXIQK8lcOOc":3,"i1LETTN5n9I":3,"tuTWA6SBupY":3,"cB66Xn7yvec":3,"4kH0VI8er_w":3,"RpRytoPz7mE":3,"cGlrJTH34IU":3,"cZTcQLj8BBA":3,"QbNFVSRET2c":3,"BiJ6I58hSy0":3,"xrxvHpKI9-0":3,"SRTNVzeiqUk":3,"ZYE7UJSA7k0":3,"mQZ2F9kM-ZE":3,"amk7AiEI43I":3};var TG={1:5,2:8,3:12},TW={1:1.7,2:1.3,3:1.1},TRW={1:3.5,2:2.2,3:1.5},TREST=24;
 function pickSong(c,pd){
   var mod='';
   if(c.length>1){mod=c.slice(1);c=c[0]}
   var now=Date.now(),all=active();if(!all.length)return null;
-  var pool=all.filter(function(s){return s[3][0]===c});
+  var cm='PAGM'.indexOf(c)>=0;   // la sloturile P/A/G/M intra si piesele cu nivel (Power/Heavy/Medium) din orice categorie
+  var pool=all.filter(function(s){return s[3][0]===c||(cm&&TIER[s[0]])});
   if(pool.length<2)pool=all;
   var g=GAP[c]||5;
   var scored=pool.map(function(s){
     var hrs=(now-(lastP[s[0]]||0))/36e5,ah=(now-(lastA[s[1]]||0))/36e5;
-    var sc=Math.min(hrs,72)/g;if(FAV[s[0]]&&sc>0)sc*=1.4;   // favorite: ajung mai des, dar pastreaza separarile
+    var ti=TIER[s[0]],gs=ti?TG[ti]:g,gp=ti?TG[ti]:Math.max(g,TREST);   // nivel de rotatie (Power/Heavy/Medium), dupa Magic FM: perioada tinta de revenire
+    var sc=Math.min(hrs,72)/gp;if(ti&&sc>0)sc*=TW[ti];if(FAV[s[0]]&&sc>0)sc*=1.4;   // favorite: ajung mai des, dar pastreaza separarile
     if(ah<0.75)sc-=12;       // separare de artist, 45 min
-    if(hrs<g)sc-=4;          // sub pauza minima a categoriei
+    if(hrs<gs)sc-=4;          // sub pauza minima a categoriei
     if(pd){if(pd.id[s[0]])sc-=100; if(pd.ar[s[1]])sc-=20; if(pd.ti[TKEY[s[0]]])sc-=50;}  // deja in coada, inca nedifuzat
     return [sc,s,hrs,ah];
   });
@@ -466,7 +469,7 @@ function pickSong(c,pd){
     return scored[0][1];
   }
   if(mod==='~'){            // metoda aleatoare, doar printre cele eligibile, cu preferinta de energie
-    var tw=0,ws=ok.map(function(x){var w=Math.max(.15,enW(x[1]));tw+=w;return w}),r=Math.random()*tw,j=0;
+    var tw=0,ws=ok.map(function(x){var w=Math.max(.15,enW(x[1]))*(TRW[TIER[x[1][0]]]||1);tw+=w;return w}),r=Math.random()*tw,j=0;
     while(j<ok.length-1&&r>ws[j]){r-=ws[j];j++}
     return ok[j][1];
   }
