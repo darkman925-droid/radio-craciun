@@ -87,6 +87,10 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
   <ol id="logl" style="margin-top:8px;font-size:13px;max-height:260px;overflow:auto"></ol>
 </div>
 <div class="card">
+  <h2>Regie</h2>
+  <div id="regl"></div>
+</div>
+<div class="card">
   <h2>Ce se aude</h2>
   <div class="row" style="margin-top:0">
     <label><input type="checkbox" class="cat" value="h" checked> Hituri</label>
@@ -358,6 +362,32 @@ function showLog(){
   el.innerHTML=h;
   var n=$('logn');if(n)n.textContent=LOG.length+' intrări, din '+(LOG.length?hhmm(LOG[0][0]):'-');
 }
+
+/* ---- REGIE: monitorizează jurnalul și corectează ordinea după oră ---- */
+var RG=[],RGL={mor:{gap:14,ad:2,news:2},day:{gap:18,ad:2,news:2},drv:{gap:14,ad:2,news:2},eve:{gap:18,ad:2,news:1},nit:{gap:30,ad:1,news:1}};
+var RGMUS={'MUZICĂ':1,'TĂIETURĂ':1,'ORA EXACTĂ':1};
+function rgNote(t){RG.push([Date.now(),t]);if(RG.length>60)RG=RG.slice(-60);try{showRegie()}catch(e){}}
+function rgStats(){var now=Date.now(),L=RGL[dpart()],c={},last=0,mus=0,i,e;
+  for(i=LOG.length-1;i>=0;i--){e=LOG[i];if(now-e[0]>3600000)break;if(e[1]=='TĂIETURĂ')continue;
+    if(RGMUS[e[1]]){if(e[1]=='MUZICĂ'&&!last)mus++;continue}
+    c[e[1]]=(c[e[1]]||0)+1;if(!last)last=e[0]}
+  if(!last){for(i=LOG.length-1;i>=0;i--){e=LOG[i];if(!RGMUS[e[1]]&&e[1]!='TĂIETURĂ'){last=e[0];break}}}
+  return {c:c,min:last?Math.round((now-last)/60000):999,mus:mus,L:L}}
+function regie(k){
+  try{
+    var st=rgStats(),L=st.L,nm={ad:'RECLAMĂ',news:'BULETIN DE LA POLUL NORD'};
+    if(k=='ad'&&(st.c['RECLAMĂ']||0)>=L.ad){rgNote('reclamă amânată: deja '+st.c['RECLAMĂ']+' în ultima oră ('+DPN[dpart()]+')');return 'track'}
+    if(k=='news'&&(st.c[nm.news]||0)>=L.news){rgNote('buletin amânat: deja '+st.c[nm.news]+' în ultima oră');return 'track'}
+    if(k=='track'&&st.mus>=2&&st.min>=L.gap&&ann()){rgNote('au trecut '+st.min+' min fără nicio intervenție ('+DPN[dpart()]+'): intră un bloc');return 'bloc'}
+  }catch(e){}
+  return k}
+function showRegie(){var el=$('regl');if(!el)return;var st=rgStats(),h='',nm={MUZICĂ:'piese'},i;
+  var ks=Object.keys(st.c).map(function(x){return x+' '+st.c[x]}).join(' · ')||'nicio intervenție';
+  h='<div style="font-size:13px;line-height:1.55"><b>'+DPN[dpart()]+'</b> · pauză maximă fără intervenții: '+st.L.gap+' min · reclame max '+st.L.ad+'/oră · buletine max '+st.L.news+'/oră<br>Ultima oră: '+esc(ks)+'<br>De la ultima intervenție: '+(st.min>=999?'—':st.min+' min')+'</div><ol style="margin-top:8px;font-size:13px;max-height:180px;overflow:auto">';
+  for(i=RG.length-1;i>=0&&i>RG.length-16;i--)h+='<li><span style="color:var(--mut)">'+hhmm(RG[i][0])+'</span> '+esc(RG[i][1])+'</li>';
+  if(!RG.length)h+='<li>Nicio corecție încă.</li>';
+  el.innerHTML=h+'</ol>'}
+setInterval(function(){try{showRegie()}catch(e){}},60000);
 function dpart(){var h=new Date().getHours();return (h>=23||h<6)?'nit':h<10?'mor':h<16?'day':h<19?'drv':'eve'}
 var CATMAP={h:['P','A'],c:['G'],m:['M'],i:['I'],f:['F'],n:['N']};
 function active(){
@@ -689,7 +719,7 @@ async function goNext(ovr){
           if(pool.length){var hr=pickTxt(pool);if(hr)await announce('LA MICROFON',hr,TK[hr],true)}}
       }}
     while(running&&g===gen){
-      var CPP=CP();var k=CPP[pi++%CPP.length];
+      var CPP=CP();var k=CPP[pi++%CPP.length];k=regie(k);
       if(k=='track')break;
       if(!ann())continue;
       d=new Date();
@@ -819,7 +849,7 @@ $('tcopy').addEventListener('click',function(){
 $('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running&&!busy){playIndex(0)}else if(!running){$('nextl').innerHTML='<li>Apasă „Pornește radioul”.</li>'}});
 Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.addEventListener('change',function(){resetQ();refreshInfo();if(running&&!busy){qi=-1;playIndex(0)}})});
 window.addEventListener('online',function(){if(running&&!busy){$('st').textContent='Internet revenit.';playIndex(qi)}});
-temeInit();resetQ();refreshInfo();showLog();
+temeInit();resetQ();refreshInfo();showLog();try{showRegie()}catch(e){}
 </script>
 </body>
 </html>
