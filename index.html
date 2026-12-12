@@ -58,6 +58,10 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
     <button id="prev" disabled>⏮</button>
     <button id="next" disabled>⏭</button>
   </div>
+  <div class="ctl">
+    <button id="lk" disabled>👍 Îmi place</button>
+    <button id="bn" disabled>👎 Nu mai vreau</button>
+  </div>
   <div class="row">
     <label>Volum <input type="range" id="vol" min="0" max="100" value="70"></label>
   </div>
@@ -85,6 +89,11 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
   <h2>Jurnal de emisie</h2>
   <div class="row" style="margin-top:0"><button id="logcopy">Copiază jurnalul</button><span id="logn" style="font-size:12px"></span></div>
   <ol id="logl" style="margin-top:8px;font-size:13px;max-height:260px;overflow:auto"></ol>
+</div>
+<div class="card">
+  <h2>Gusturile mele</h2>
+  <div class="row" style="margin-top:0;font-size:13px" id="tast">—</div>
+  <div class="row"><button id="tcp">Copiază lista</button> <button id="tcl">Șterge notele</button></div>
 </div>
 <div class="card">
   <h2>Regie</h2>
@@ -365,9 +374,9 @@ function showLog(){
 
 /* ---- REGIE: monitorizează jurnalul și corectează ordinea după oră ---- */
 var RG=[],RGL={mor:{gap:14,ad:2,news:2},day:{gap:18,ad:2,news:2},drv:{gap:14,ad:2,news:2},eve:{gap:18,ad:2,news:1},nit:{gap:30,ad:1,news:1}};
-var RGMUS={'MUZICĂ':1,'TĂIETURĂ':1,'ORA EXACTĂ':1};
+var RGMUS={'MUZICĂ':1,'TĂIETURĂ':1,'ORA EXACTĂ':1,'GUST':1};
 var RGJN=2;
-function rgJing(){try{if(!ann())return false;var n=0,i,e;for(i=LOG.length-1;i>=0&&n<RGJN;i--){e=LOG[i];if(e[1]=='TĂIETURĂ')continue;if(e[1]!='MUZICĂ')return false;n++}return n>=RGJN}catch(x){return false}}
+function rgJing(){try{if(!ann())return false;var n=0,i,e;for(i=LOG.length-1;i>=0&&n<RGJN;i--){e=LOG[i];if(e[1]=='TĂIETURĂ'||e[1]=='GUST')continue;if(e[1]!='MUZICĂ')return false;n++}return n>=RGJN}catch(x){return false}}
 function rgNote(t){RG.push([Date.now(),t]);if(RG.length>60)RG=RG.slice(-60);try{showRegie()}catch(e){}}
 function rgStats(){var now=Date.now(),L=RGL[dpart()],c={},last=0,mus=0,i,e;
   for(i=LOG.length-1;i>=0;i--){e=LOG[i];if(now-e[0]>3600000)break;if(e[1]=='TĂIETURĂ')continue;
@@ -405,12 +414,24 @@ function showRegie(){var el=$('regl');if(!el)return;var st=rgStats(),h='',nm={MU
 setInterval(function(){try{showRegie()}catch(e){}},60000);
 function dpart(){var h=new Date().getHours();return (h>=23||h<6)?'nit':h<10?'mor':h<16?'day':h<19?'drv':'eve'}
 var CATMAP={h:['P','A'],c:['G'],m:['M'],i:['I'],f:['F'],n:['N']};
+
+/* ---- GUSTURI: 👍 favorite (mai des), 👎 eliminate din rotatie; se pastreaza pe acest dispozitiv ---- */
+var FAV=lsGet('fav',{}),BAN=lsGet('ban',{});
+function songBy(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i][0]===id)return SONGS[i];return null}
+function tasteInfo(){var f=Object.keys(FAV).length,b=Object.keys(BAN).length,el=$('tast');if(el)el.textContent=f+' favorite · '+b+' eliminate (pe acest dispozitiv)';
+  var l=$('lk'),n=$('bn');if(l&&n){var ok=!!(running&&cur);l.disabled=!ok;n.disabled=!ok;if(cur){l.textContent=FAV[cur[0]]?'👍 Favorită':'👍 Îmi place'}}}
+function likeCur(){if(!cur)return;if(FAV[cur[0]]){delete FAV[cur[0]]}else{FAV[cur[0]]=1;delete BAN[cur[0]]}lsSet('fav',FAV);lsSet('ban',BAN);logAdd('GUST',(FAV[cur[0]]?'favorită: ':'scoasă din favorite: ')+cur[1]+' – '+cur[2]);tasteInfo()}
+function banCur(){if(!cur)return;var id=cur[0],nm=cur[1]+' – '+cur[2];BAN[id]=1;delete FAV[id];lsSet('fav',FAV);lsSet('ban',BAN);logAdd('GUST','eliminată: '+nm);
+  for(var i=q.length-1;i>qi;i--){if(q[i]&&BAN[q[i][0]])q.splice(i,1)}
+  tasteInfo();try{fill()}catch(e){}skip()}
+function tasteText(){var f=[],b=[];Object.keys(FAV).forEach(function(k){var s=songBy(k);if(s)f.push('- '+s[1]+' — '+s[2])});Object.keys(BAN).forEach(function(k){var s=songBy(k);if(s)b.push('- '+s[1]+' — '+s[2])});
+  return 'GUSTURI DIN RADIO\n\nFAVORITE ('+f.length+'):\n'+f.join('\n')+'\n\nELIMINATE ('+b.length+'):\n'+b.join('\n')+'\n'}
 function active(){
   var on={},ro=true;
   Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(x){
     if(x.value=='ro'){ro=x.checked;return}
     if(x.checked)(CATMAP[x.value]||[]).forEach(function(L){on[L]=1})});
-  return SONGS.filter(function(s){return on[s[3][0]]&&(ro||s[3].indexOf('r')<0)});
+  return SONGS.filter(function(s){return on[s[3][0]]&&!BAN[s[0]]&&(ro||s[3].indexOf('r')<0)});
 }
 /* curba de energie pe momente ale zilei: pondere 1 lent, 2 mediu, 3 rapid (peste 0 = favorizat) */
 var ENW={mor:{1:-.15,2:.03,3:.05},day:{1:-.15,2:.08,3:0},drv:{1:-.2,2:0,3:.1},eve:{1:0,2:.08,3:-.1},nit:{1:.35,2:.08,3:-.35}};
@@ -424,7 +445,7 @@ function pickSong(c,pd){
   var g=GAP[c]||5;
   var scored=pool.map(function(s){
     var hrs=(now-(lastP[s[0]]||0))/36e5,ah=(now-(lastA[s[1]]||0))/36e5;
-    var sc=Math.min(hrs,72)/g;
+    var sc=Math.min(hrs,72)/g;if(FAV[s[0]]&&sc>0)sc*=1.4;   // favorite: ajung mai des, dar pastreaza separarile
     if(ah<0.75)sc-=12;       // separare de artist, 45 min
     if(hrs<g)sc-=4;          // sub pauza minima a categoriei
     if(pd){if(pd.id[s[0]])sc-=100; if(pd.ar[s[1]])sc-=20; if(pd.ti[TKEY[s[0]]])sc-=50;}  // deja in coada, inca nedifuzat
@@ -589,7 +610,7 @@ function finishXf(){
   qi=qi+1;fill();
   if(!q[qi]){return}
   cur=q[qi];cur.ok=true;lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();lastTi[TKEY[cur[0]]]=Date.now();saveRot();
-  logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
+  logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');try{tasteInfo()}catch(e){}
   fadeVol=1;ovrDone=false;lastOk=Date.now();
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];
   $('st').textContent='';$('bar').style.width='0';$('t2').textContent=fmt(songLen(cur));trimInfo();
@@ -602,7 +623,7 @@ function userVol(){return +$('vol').value}
 function playIndex(i){
   if(i<0)i=0;
   qi=i;fill();if(!q[qi]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}
-  cur=q[qi];lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();lastTi[TKEY[cur[0]]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');
+  cur=q[qi];lastP[cur[0]]=Date.now();lastA[cur[1]]=Date.now();lastTi[TKEY[cur[0]]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');try{tasteInfo()}catch(e){}
   fadeVol=0;ovrDone=false;lastOk=Date.now();
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];$('st').textContent='Se încarcă…';$('bar').style.width='0';$('t1').textContent='0:00';$('t2').textContent=fmt(songLen(cur));trimInfo();
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
@@ -838,6 +859,9 @@ $('go').addEventListener('click',function(){running?stop():start()});
 $('next').addEventListener('click',skip);
 $('prev').addEventListener('click',back);
 $('vol').addEventListener('input',function(){fadeVol=-1;setVol(userVol())});
+$('lk').addEventListener('click',likeCur);$('bn').addEventListener('click',banCur);
+$('tcp').addEventListener('click',function(){var t=tasteText();try{navigator.clipboard.writeText(t)}catch(e){}$('tast').textContent='Copiat: '+Object.keys(FAV).length+' favorite, '+Object.keys(BAN).length+' eliminate'});
+$('tcl').addEventListener('click',function(){FAV={};BAN={};lsSet('fav',FAV);lsSet('ban',BAN);tasteInfo();resetQ()});
 $('logcopy').addEventListener('click',function(){
   var t=LOG.map(function(e){return hhmm(e[0])+' | '+e[1]+' | '+e[2]}).join('\n');
   try{navigator.clipboard.writeText(t).then(function(){$('logn').textContent='Copiat.'},function(){alertFallback(t)})}catch(e){alertFallback(t)}
@@ -874,7 +898,7 @@ $('tcopy').addEventListener('click',function(){
 $('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running&&!busy){playIndex(0)}else if(!running){$('nextl').innerHTML='<li>Apasă „Pornește radioul”.</li>'}});
 Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.addEventListener('change',function(){resetQ();refreshInfo();if(running&&!busy){qi=-1;playIndex(0)}})});
 window.addEventListener('online',function(){if(running&&!busy){$('st').textContent='Internet revenit.';playIndex(qi)}});
-temeInit();resetQ();refreshInfo();showLog();try{showRegie()}catch(e){}
+temeInit();resetQ();refreshInfo();showLog();try{tasteInfo()}catch(e){}try{showRegie()}catch(e){}
 </script>
 </body>
 </html>
