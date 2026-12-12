@@ -386,7 +386,7 @@ function regie(k){
   return k}
 function showRegie(){var el=$('regl');if(!el)return;var st=rgStats(),h='',nm={MUZICĂ:'piese'},i;
   var ks=Object.keys(st.c).map(function(x){return x+' '+st.c[x]}).join(' · ')||'nicio intervenție';
-  h='<div style="font-size:13px;line-height:1.55"><b>'+DPN[dpart()]+'</b> · pauză maximă fără intervenții: '+st.L.gap+' min · reclame max '+st.L.ad+'/oră · buletine max '+st.L.news+'/oră<br>Ultima oră: '+esc(ks)+'<br>De la ultima intervenție: '+(st.min>=999?'—':st.min+' min')+'</div><ol style="margin-top:8px;font-size:13px;max-height:180px;overflow:auto">';
+  h='<div style="font-size:13px;line-height:1.55"><b>'+DPN[dpart()]+'</b> · pauză maximă fără intervenții: '+st.L.gap+' min · reclame max '+st.L.ad+'/oră · buletine max '+st.L.news+'/oră<br>Energie muzică: '+({mor:'trezire, mai ritmată',day:'echilibrată',drv:'cea mai alertă',eve:'se domolește',nit:'liniștită, multe piese lente'})[dpart()]+'<br>Ultima oră: '+esc(ks)+'<br>De la ultima intervenție: '+(st.min>=999?'—':st.min+' min')+'</div><ol style="margin-top:8px;font-size:13px;max-height:180px;overflow:auto">';
   for(i=RG.length-1;i>=0&&i>RG.length-16;i--)h+='<li><span style="color:var(--mut)">'+hhmm(RG[i][0])+'</span> '+esc(RG[i][1])+'</li>';
   if(!RG.length)h+='<li>Nicio corecție încă.</li>';
   el.innerHTML=h+'</ol>'}
@@ -400,6 +400,9 @@ function active(){
     if(x.checked)(CATMAP[x.value]||[]).forEach(function(L){on[L]=1})});
   return SONGS.filter(function(s){return on[s[3][0]]&&(ro||s[3].indexOf('r')<0)});
 }
+/* curba de energie pe momente ale zilei: pondere 1 lent, 2 mediu, 3 rapid (peste 0 = favorizat) */
+var ENW={mor:{1:-.15,2:.03,3:.05},day:{1:-.15,2:.08,3:0},drv:{1:-.2,2:0,3:.1},eve:{1:0,2:.08,3:-.1},nit:{1:.35,2:.08,3:-.35}};
+function enW(s){var w=ENW[dpart()];return 1+((w&&w[s[5]||2])||0)}
 function pickSong(c,pd){
   var mod='';
   if(c.length>1){mod=c.slice(1);c=c[0]}
@@ -429,9 +432,12 @@ function pickSong(c,pd){
     scored.sort(function(a,b){return b[0]-a[0]});
     return scored[0][1];
   }
-  if(mod==='~'){            // metoda aleatoare, doar printre cele eligibile
-    return ok[Math.floor(Math.random()*ok.length)][1];
+  if(mod==='~'){            // metoda aleatoare, doar printre cele eligibile, cu preferinta de energie
+    var tw=0,ws=ok.map(function(x){var w=Math.max(.15,enW(x[1]));tw+=w;return w}),r=Math.random()*tw,j=0;
+    while(j<ok.length-1&&r>ws[j]){r-=ws[j];j++}
+    return ok[j][1];
   }
+  ok.forEach(function(x){x[0]=x[0]*enW(x[1])});   // curba de energie: favorizeaza/penalizeaza usor, fara sa blocheze rotatia
   ok.sort(function(a,b){return b[0]-a[0]});
   var k=Math.max(3,Math.ceil(ok.length*0.3));
   if(k>ok.length)k=ok.length;
