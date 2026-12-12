@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset=utf-8><title>Verificare 3</title><body style="font:14px monospace;background:#111;color:#eee"><h3 id=h>pornesc</h3><pre id=o></pre><div id=p></div>
+<script src="https://www.youtube.com/iframe_api"></script><script>
+var L=[{"v": "QG579cx6DuI", "n": "Elvis Presley — Santa Bring My Baby Back (to Me)"}, {"v": "_MzumcY3lpk", "n": "Britney Spears — My Only Wish (This Year)"}, {"v": "nBCkXe3ZfoI", "n": "Ed Sheeran — Under the Tree"}, {"v": "KnbqzkC3i9k", "n": "Kelly Clarkson & Brett Eldredge — Under the Mistletoe"}, {"v": "f37t3m7W-NA", "n": "Kylie Minogue — Every Day's Like Christmas"}, {"v": "XJuAm9TX0RM", "n": "Jamie Cullum — Hang Your Lights"}, {"v": "QFM9XwBXtdU", "n": "Nat King Cole — Caroling, Caroling"}, {"v": "F12a21dx144", "n": "Louis Armstrong — Cool Yule"}, {"v": "vAOIC737e_k", "n": "Mariah Carey — Miss You Most (At Christmas Time)"}, {"v": "AVUnEhjILNs", "n": "Enya — White Is in the Winter Night"}, {"v": "_fh133ZO1AE", "n": "Vince Guaraldi Trio — O Tannenbaum"}, {"v": "2LbmhneqBnE", "n": "Trans-Siberian Orchestra — Christmas Eve / Sarajevo 12/24"}, {"v": "60CYXuc7ATk", "n": "Thurl Ravenscroft — You're a Mean One, Mr. Grinch"}, {"v": "iMKmlSL9JmA", "n": "The Royal Guardsmen — Snoopy's Christmas"}, {"v": "pt3bbNKVRT0", "n": "Bob Dylan — Must Be Santa"}, {"v": "hmf0LxK7jbM", "n": "Augie Rios — ¿Dónde Está Santa Claus?"}, {"v": "jzGN_oh9fpo", "n": "Ștefan Hrușcă — Trei crai"}, {"v": "YzZPIlPYlOM", "n": "Ștefan Hrușcă — Sloboză-ne gazdă-n tindă"}, {"v": "81wZCtcjr7w", "n": "Ducu Bertzi — Seara serilor"}],i=-1,pl,t0;
+function onYouTubeIframeAPIReady(){nx()}
+function out(s){document.getElementById('o').textContent+=s+"\n"}
+function nx(){i++;document.getElementById('h').textContent='verific '+(i+1)+' din '+L.length;
+ if(i>=L.length){document.getElementById('h').textContent='GATA';return}
+ document.getElementById('p').innerHTML='<div id=pp></div>';var done=false,it=L[i];
+ function fin(r,m){if(done)return;done=true;try{pl.destroy()}catch(e){}out((r?'OK  ':'ESEC')+' | '+it.v+' | '+it.n+' | '+m);setTimeout(nx,1500)}
+ pl=new YT.Player('pp',{height:200,width:320,videoId:it.v,playerVars:{autoplay:1,controls:0},events:{
+  onReady:function(e){try{e.target.playVideo()}catch(x){}},
+  onError:function(e){fin(false,'eroare '+e.data+(e.data==101||e.data==150?' (incorporare blocata)':''))},
+  onStateChange:function(e){if(e.data==1)setTimeout(function(){fin(true,'se reda')},1500)}}});
+ setTimeout(function(){fin(false,'nu a pornit in 25s (autoplay blocat?)')},25000)}
+</script>
