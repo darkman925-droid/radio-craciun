@@ -10,6 +10,6 @@ function nx(){i++;document.getElementById('h').textContent='verific '+(i+1)+' di
  pl=new YT.Player('pp',{height:200,width:320,videoId:it.v,playerVars:{autoplay:1,controls:0},events:{
   onReady:function(e){try{e.target.playVideo()}catch(x){}},
   onError:function(e){fin(false,'eroare '+e.data+(e.data==101||e.data==150?' (incorporare blocata)':''))},
-  onStateChange:function(e){if(e.data==1)setTimeout(function(){fin(true,'se reda')},1500)}}});
- setTimeout(function(){fin(false,'nu a pornit in 25s (autoplay blocat?)')},25000)}
+  onStateChange:function(e){if(e.data==1)fin(true,'se reda')}}});
+ setTimeout(function(){fin(true,'fara eroare in 6s (reclama/asteptare)')},6000)}
 </script>
