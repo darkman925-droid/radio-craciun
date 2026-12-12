@@ -384,12 +384,24 @@ function regie(k){
     if(k=='track'&&st.mus>=2&&st.min>=L.gap&&ann()){rgNote('au trecut '+st.min+' min fără nicio intervenție ('+DPN[dpart()]+'): intră un bloc');return 'bloc'}
   }catch(e){}
   return k}
+
+function rgFresh(){var now=Date.now(),H=6,t0=now-H*3600000,first=LOG.length?LOG[0][0]:now,span=Math.min(H,Math.max(0,(now-first)/3600000)),c={},i;
+  for(i=LOG.length-1;i>=0&&LOG[i][0]>=t0;i--)c[LOG[i][1]]=(c[LOG[i][1]]||0)+1;
+  var pp=part(new Date().getHours()),T=[['Jingle-uri','JINGLE',(JG||[]).concat((JGP&&JGP[pp])||[])],['Reclame','RECLAMĂ',AD],['Buletine','BULETIN DE LA POLUL NORD',NW],['Mesaje de sărbători','MESAJ DE SĂRBĂTORI',SP],['Dicționar','DICȚIONARUL DE DECEMBRIE',DICT]],rows=[];
+  T.forEach(function(x){var n=x[2]?x[2].length:0,cnt=c[x[1]]||0,r=span>=1?cnt/span:null;
+    rows.push({nume:x[0],n:n,rate:r,ore:(r&&r>0)?n/r:null})});
+  return rows}
+function rgFreshHtml(){var R=rgFresh(),h='',bad=[];
+  R.forEach(function(x){var w=x.ore!==null&&x.ore<24,txt=x.rate===null?'prea puține date încă':(x.rate>0?x.rate.toFixed(1).replace('.',',')+'/oră · se repetă după ~'+Math.round(x.ore)+' h':'nefolosit în ultimele ore');
+    if(w)bad.push(x.nume);
+    h+='<li>'+(w?'⚠ ':'')+'<b>'+esc(x.nume)+'</b>: '+x.n+' texte · '+txt+'</li>'});
+  return '<div style="margin-top:8px;font-size:13px"><b>Rezerva de conținut</b> (acum, '+DPN[dpart()]+')'+(bad.length?'<br><span style="color:#e8b95a">Se repetă prea des (sub 24 h): '+esc(bad.join(', '))+'</span>':'')+'</div><ul style="margin:4px 0 0 18px;font-size:13px">'+h+'</ul>'}
 function showRegie(){var el=$('regl');if(!el)return;var st=rgStats(),h='',nm={MUZICĂ:'piese'},i;
   var ks=Object.keys(st.c).map(function(x){return x+' '+st.c[x]}).join(' · ')||'nicio intervenție';
   h='<div style="font-size:13px;line-height:1.55"><b>'+DPN[dpart()]+'</b> · pauză maximă fără intervenții: '+st.L.gap+' min · reclame max '+st.L.ad+'/oră · buletine max '+st.L.news+'/oră<br>Energie muzică: '+({mor:'trezire, mai ritmată',day:'echilibrată',drv:'cea mai alertă',eve:'se domolește',nit:'liniștită, multe piese lente'})[dpart()]+'<br>Ultima oră: '+esc(ks)+'<br>De la ultima intervenție: '+(st.min>=999?'—':st.min+' min')+'</div><ol style="margin-top:8px;font-size:13px;max-height:180px;overflow:auto">';
   for(i=RG.length-1;i>=0&&i>RG.length-16;i--)h+='<li><span style="color:var(--mut)">'+hhmm(RG[i][0])+'</span> '+esc(RG[i][1])+'</li>';
   if(!RG.length)h+='<li>Nicio corecție încă.</li>';
-  el.innerHTML=h+'</ol>'}
+  el.innerHTML=h+'</ol>'+rgFreshHtml()}
 setInterval(function(){try{showRegie()}catch(e){}},60000);
 function dpart(){var h=new Date().getHours();return (h>=23||h<6)?'nit':h<10?'mor':h<16?'day':h<19?'drv':'eve'}
 var CATMAP={h:['P','A'],c:['G'],m:['M'],i:['I'],f:['F'],n:['N']};
