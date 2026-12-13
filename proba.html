@@ -914,7 +914,7 @@ function media(){
   navigator.mediaSession.setActionHandler('nexttrack',function(){skip()});
   navigator.mediaSession.setActionHandler('previoustrack',function(){back()});
   navigator.mediaSession.setActionHandler('play',function(){if(uPause&&adOn){adSince+=Date.now()-uPauseT;adLast=Date.now()}uPause=false;try{player.playVideo()}catch(e){}}); /* timpul stat pe pauza nu se pune la socoteala reclamei */
-  navigator.mediaSession.setActionHandler('pause',function(){if(!uPause)uPauseT=Date.now();uPause=true;try{player.pauseVideo()}catch(e){}})}catch(e){}
+  navigator.mediaSession.setActionHandler('pause',function(){if(!uPause)uPauseT=Date.now();uPause=true;cancelXf();try{player.pauseVideo()}catch(e){}})}catch(e){} /* in plina trecere lina se opresc amandoua piesele (inainte cea noua canta mai departe si prelua postul) */
 }
 async function lock(){try{if($('wl').checked&&'wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(running&&document.visibilityState==='visible'){lock();setTimeout(function(){if(!running||busy||!player)return;var s=-2;try{s=player.getPlayerState()}catch(e){}if(s===0){if(cur&&cur.ok)goNext()}else if(s!==1&&s!==3){try{player.playVideo()}catch(e){}}},800)}}); /* „terminat" inainte ca piesa noua sa porneasca = starea piesei dinainte: nu facem nimic, incarcarea e in curs */
@@ -992,7 +992,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.add
 /* internetul a revenit: daca piesa canta sau se incarca, n-o luam de la capat; altfel o reincarcam fara s-o mai trecem o data in jurnal */
 window.addEventListener('online',function(){if(!running||busy||!cur)return;
   setTimeout(function(){if(!running||busy||!cur||xf)return;var s=-2;try{s=player.getPlayerState()}catch(e){}
-    if(s===0||s===1||s===2||s===3)return;
+    if(s===0||s===1||s===2||s===3||adOn||adDeck(dk))return; /* o reclama YouTube care ruleaza e dovada ca legatura merge: n-o abandonam */
     $('st').textContent='Internet revenit.';lastOk=Date.now();
     try{cur.ok=false;adReset();fadeVol=0;player.unMute();setVol(0);player.loadVideoById(ldArgs(cur))}catch(e){}},2000)});
 temeInit();resetQ();refreshInfo();showLog();try{tasteInfo()}catch(e){}try{showRegie()}catch(e){}
