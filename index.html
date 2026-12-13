@@ -391,7 +391,7 @@ function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bi
   lastDP=dp;
   var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(CLOCK[dpart()][clk++%16],pend());if(!s)break;q.push(s)}
   if(q.length>80&&qi>40){q.splice(0,30);qi-=30}}
-function resetQ(){q=[];qi=-1;clk=0;fill()}
+function resetQ(){cancelXf();q=[];qi=-1;clk=0;fill()}
 function showNext(){var h='',n=0,pp=pi,i=qi+1,run=0,j,e,L={ident:'Jingle',jing:'Jingle',bloc:'La microfon',dict:'Dicționarul de decembrie',fact:'Știați că?',spot:'Mesaj de sărbători',link:'La microfon',news:'Buletin de la Polul Nord',horo:'Horoscop de sărbători',sport:'Direct de la masă',ad:'Reclamă',corr:'Corespondentul nostru'};
   for(j=LOG.length-1;j>=0;j--){e=LOG[j][1];if(e=='TĂIETURĂ'||e=='GUST'||e=='EROARE')continue;if(e!='MUZICĂ')break;run++} /* cate piese au trecut la rand: dupa doua, regia pune un jingle */
   while(n<9&&i<q.length){var CPP=CP();var k=CPP[pp%CPP.length];pp++;
@@ -428,26 +428,27 @@ function warm(){if(window.VOX){warmed=1;return}var all=Object.keys(VOXK),first=[
   function nx(){if(i>=ks.length){warmed=1;return}var k=ks[i++];
     pre(k).then(function(u){vurl[k]=u}).catch(function(){}).then(function(){setTimeout(nx,10)})}
   for(var c=0;c<3;c++)nx()}
-async function playClip(k){if(!VOXK[k]||!vox)return false;
+async function playClip(k){if(!VOXK[k]||!vox)return false;var g1=gen;
   if(!vurl[k]){try{vurl[k]=await Promise.race([pre(k),sleep(4000).then(function(){return 'v/'+k+'.mp3'})])}catch(e){vurl[k]='v/'+k+'.mp3'}}
-  if(!running||skipV)return false;
+  if(!running||skipV||g1!==gen)return false;
   return playNow(k)}
 function playNow(k){return new Promise(function(r){if(!vox)return r(false);var done=false,t=null,fin=function(v){if(!done){done=true;clearTimeout(t);vox.onended=null;vox.onerror=null;r(v)}};
-  try{vox.onended=function(){fin(true)};vox.onerror=function(){fin(false)};vox.src=b2u(k);vox.volume=Math.min(1,+$('vol').value/100+.3);t=setTimeout(function(){fin(false)},40000);var p=vox.play();if(p&&p.catch)p.catch(function(){setTimeout(function(){if(done)return;try{var p2=vox.play();if(p2&&p2.catch)p2.catch(function(){fin(false)})}catch(e){fin(false)}},400)})}catch(e){fin(false)}})}
+  try{vox.onended=function(){fin(true)};vox.onerror=function(){fin(false)};vox.src=b2u(k);vox.volume=voxVol(.3);t=setTimeout(function(){fin(false)},40000);var p=vox.play();if(p&&p.catch)p.catch(function(){setTimeout(function(){if(done)return;try{var p2=vox.play();if(p2&&p2.catch)p2.catch(function(){fin(false)})}catch(e){fin(false)}},400)})}catch(e){fin(false)}})}
 function say(txt){return new Promise(function(res){
   if(!running)return res();
   var est=Math.min(22000,txt.length*95+2500),done=false,fin=function(){if(!done){done=true;res()}};
   if($('vc').checked&&roVoice&&window.speechSynthesis){
-    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(txt);u.voice=roVoice;u.lang=roVoice.lang;u.rate=.92;u.volume=Math.min(1,+$('vol').value/100+.2);
+    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(txt);u.voice=roVoice;u.lang=roVoice.lang;u.rate=.92;u.volume=voxVol(.2);
       u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,est+3000);return}catch(e){}}
   sleep(600).then(fin) /* niciun clip si nicio voce a telefonului: mergem mai departe, nu stam in liniste */})}
-async function sayKeys(keys,txt){
-  if(!running)return;
+async function sayKeys(keys,txt,g0){
+  if(!running)return;if(g0===undefined)g0=gen;
   if(!$('vc').checked||!vox){await sleep(600);return} /* fara voce: nu tinem emisia in liniste */
   var ok=false;
-  for(var i=0;i<keys.length&&running;i++){
+  for(var i=0;i<keys.length&&running&&g0===gen;i++){
     if(skipV)return;
     var r=await playClip(keys[i]);
+    if(g0!==gen)return; /* radioul a fost oprit si repornit intre timp */
     if(!r){if(!ok){await say(txt)}return}
     ok=true;
     var nx=keys[i+1]||'',g=260;
@@ -456,14 +457,20 @@ async function sayKeys(keys,txt){
     else if(/^[oi]\d+$/.test(keys[i]))g=170;
     if(i===keys.length-1)g=0;
     if(g)await sleep(g)}}
+/* gen se schimba la fiecare pornire si oprire: o interventie inceputa intr-o emisie nu mai continua in urmatoarea
+   (altfel, oprit si repornit repede in timpul unui bloc vorbit, frazele vechi intrau peste salutul de pornire) */
 function cdKeys(){var k=daysLeft();return k==0?['d0']:cdOff(k)?['dfar']:['mai','n'+k,'pana']}
 function keysFor(txt,kd){var K=TK[txt];if(!K)return null;return K.map(function(x){return x=='N'?'n'+kd:x})}
 var MUS={"ad0":1,"ad1":1,"ad4":1,"ad5":1,"ad6":1,"adn0":1,"gd0":1,"gd1":1,"gd2":1,"gd3":1,"gd5":1,"gd6":1,"gd7":1,"gd8":1,"gd9":1,"ge1":1,"ge3":1,"ge4":1,"ge5":1,"ge6":1,"ge7":1,"ge8":1,"ge9":1,"gm0":1,"gm2":1,"gm3":1,"gm4":1,"gm5":1,"gm6":1,"gm7":1,"gm8":1,"gn0":1,"gn1":1,"gn2":1,"gn3":1,"gn4":1,"gn5":1,"gn6":1,"gn7":1,"gn8":1,"gn9":1,"j10":1,"j13":1,"j18":1,"j2":1,"j29":1,"j31":1,"jf0":1,"jf1":1,"jf10":1,"jf11":1,"jf12":1,"jf13":1,"jf15":1,"jf16":1,"jf18":1,"jf19":1,"jf2":1,"jf20":1,"jf21":1,"jf23":1,"jf3":1,"jf4":1,"jf5":1,"jf6":1,"jf7":1,"jf9":1,"jn0":1,"jn1":1,"jn10":1,"jn11":1,"jn12":1,"jn13":1,"jn14":1,"jn15":1,"jn16":1,"jn17":1,"jn18":1,"jn19":1,"jn2":1,"jn3":1,"jn4":1,"jn5":1,"jn6":1,"jn7":1,"jn8":1,"jn9":1,"qn1":1,"wd0":1,"wd1":1,"wd2":1,"wd3":1,"wd4":1,"wd5":1,"we0":1,"we1":1,"wm0":1,"wm1":1,"wm2":1};
 async function announce(kind,txt,keys,nb){
+  if(skipAll)return;
+  var g0=gen;
   skipV=false;logAdd(kind,txt);$('kind').textContent=kind;$('np').textContent=kind;$('art').textContent=txt;$('st').textContent='';$('bar').style.width='0';$('t1').textContent='';$('t2').textContent='';
   if(keys&&keys.length){try{await Promise.race([Promise.all(keys.map(function(k){return pre(k).then(function(u){vurl[k]=u})})),sleep(4000)])}catch(e){}}
-  if(!running)return;
-  if(nb||(keys&&keys.length===1&&MUS[keys[0]])){await sleep(420)}else{await sleep(sting()+260)}if(keys)await sayKeys(keys,txt);else await say(txt);await sleep(750)}
+  if(!running||g0!==gen||skipAll)return;
+  if(nb||(keys&&keys.length===1&&MUS[keys[0]])){await sleep(420)}else{await sleep(sting()+260)}
+  if(!running||g0!==gen||skipAll)return;
+  if(keys)await sayKeys(keys,txt,g0);else await say(txt);if(!skipAll&&g0===gen)await sleep(750)}
 /* ---- player ---- */
 var tag=document.createElement('script');tag.onerror=function(){$('st').textContent='Nu pot încărca playerul YouTube. Verifică internetul și reîncarcă pagina.'};tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
 var PL=[null,null],dk=0,rdy=0,xf=false,prepId=null;
@@ -481,7 +488,7 @@ window.onYouTubeIframeAPIReady=function(){
 function deckVis(){try{$('yt').style.opacity=dk===0?1:0;$('yt').style.pointerEvents=dk===0?'auto':'none';
   $('yt2').style.opacity=dk===1?1:0;$('yt2').style.pointerEvents=dk===1?'auto':'none'}catch(e){}}
 function prepNext(){
-  if(xf||!$('xf')||!$('xf').checked)return;
+  if(!running||xf||!$('xf')||!$('xf').checked)return;
   var n=q[qi+1];if(!n||!BP()){prepId=null;return}
   try{BP().mute();BP().cueVideoById(ldArgs(n));prepId=n[0]}catch(e){prepId=null}
 }
@@ -495,20 +502,20 @@ function fadeOutDeck(pl,ms){
     if(k<=0){clearInterval(iv);try{pl.stopVideo()}catch(e){}}
   },70);
 }
-function cancelXf(){if(!xf)return;xf=false;try{BP().pauseVideo();BP().mute()}catch(e){}}
+function cancelXf(){if(!xf)return;xf=false;fadeVol=-1; /* volumul piesei care canta se reface la urmatoarea masuratoare */try{BP().pauseVideo();BP().mute()}catch(e){}}
 var xfTried=false;
 function xfade(){
   if(xf||xfTried||!BP())return;xfTried=true; /* o singura incercare pe piesa */
-  var b=BP(),a=AP(),uv=userVol(),t0=Date.now(),started=false;
+  var b=BP(),a=AP(),t0=Date.now(),t1=0,started=false;
   xf=true;
   try{b.unMute();b.setVolume(0);b.playVideo()}catch(e){xf=false;return}
   var iv=setInterval(function(){
     if(!xf||!running){clearInterval(iv);return}
     var st=-1;try{st=b.getPlayerState()}catch(e){}
-    if(st===1)started=true;
+    if(st===1&&!started){started=true;t1=Date.now()}
     var el=Date.now()-t0;
     if(!started){ if(el>2600){clearInterval(iv);cancelXf();prepId=null} return } /* n-a pornit: nu ne mai bazam pe playerul pregatit */
-    var k=Math.min(1,el/3000);
+    var k=Math.min(1,(Date.now()-t1)/3000),uv=userVol(); /* rampa de 3 s se numara de cand piesa noua chiar a pornit; volumul urmeaza cursorul */
     try{b.setVolume(Math.round(uv*k))}catch(e){}
     try{a.setVolume(Math.round(uv*(1-k)))}catch(e){}
     if(k>=1){clearInterval(iv);finishXf()}
@@ -530,8 +537,11 @@ function finishXf(){
   setTimeout(prepNext,2500);
 }
 function setVol(v){try{player.setVolume(Math.round(Math.max(0,Math.min(100,v))))}catch(e){}}
+function voxVol(d){var v=+$('vol').value/100;return v>0?Math.min(1,v+d):0} /* vocea e putin peste muzica; la volum 0 tace si ea */
 function userVol(){return +$('vol').value}
 function playIndex(i){
+  cancelXf(); /* o apasare in cele 3 secunde de trecere lina lasa altfel ecranul si jurnalul pe o piesa si sunetul pe alta */
+  skipAll=false;
   if(i<0)i=0;
   qi=i;fill();if(!q[qi]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}
   cur=q[qi];cur.ok=false;xfTried=false;rotUndo=[cur[0],lastP[cur[0]],aKeys(cur),aKeys(cur).map(function(a){return lastA[a]}),TKEY[cur[0]],lastTi[TKEY[cur[0]]]];lastP[cur[0]]=Date.now();aMark(cur,Date.now());lastTi[TKEY[cur[0]]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');try{tasteInfo()}catch(e){}
@@ -584,7 +594,7 @@ function cuFundal(keys){ if(!keys||!keys.length)return false;
   return false}
 function areEticheta(t){return /^(Buletin de la Polul Nord|Bilet de la Mo\u015f|Bilet de la Mo\u0219|Reclam\u0103|Dic\u021bionarul de decembrie)\./.test(t||'')}
 async function bigBreak(){
-  var pv=q[qi],nx=q[qi+1];
+  var pv=q[qi],nx=q[qi+1],g0=gen;
   if(!nx){await linkBreak();return}
   var night=nightMode(),budget=night?34:46,d=new Date(),hh=d.getHours();
   var items=[],spent=0,etichete=0,fundaluri=0;
@@ -631,7 +641,7 @@ async function bigBreak(){
   window.__lastBloc={sec:Math.round(spent),fundaluri:fundaluri,etichete:etichete,
     items:items.map(function(x){return [x[0],x[1],Math.round(durKeys(x[2])*10)/10,cuFundal(x[2])?'fundal':'curat']})};
   for(var i=0;i<items.length;i++){
-    if(!running)return;
+    if(!running||skipAll||g0!==gen)return;
     await announce(items[i][0],items[i][1],items[i][2],i===items.length-1);
   }
 }
@@ -666,6 +676,8 @@ async function linkBreak(){
       (putin mai devreme), nu dupa inca o piesa intreaga. Altfel ramane ca pana acum: la prima piesa terminata dupa ora fixa, cu minutele spuse.
    2. Ceasul orei porneste cu primul slot: imediat dupa ora exacta intra un hit din rotatia grea (noaptea, un colind). */
 var HSMART=60,hDone=0;
+/* ⏭ apasat in timpul unei interventii: se sare tot ce a mai ramas de vorbit si intra piesa (inainte sarea doar fraza curenta, iar apasat in pauza dintre fraze nu facea nimic) */
+var skipAll=false;
 function hourAt(t,nx){var d=new Date(t);d.setMinutes(nx?60:0,0,0);return d.getTime()} /* inceputul orei in care cade t (sau al orei urmatoare) */
 /* la o granita de piesa aflata la momentul t: [ora de anuntat (ms), 1 daca e inainte de ora fixa] sau null */
 function hourDue(t){if(!ann())return null;
@@ -697,7 +709,10 @@ function hourOpen(H){try{
       return}}
 }catch(e){}}
 async function goNext(ovr){
-  if(busy||!running)return;cancelXf();busy=true;var g=gen;
+  if(busy||!running)return;
+  if(!q[qi+1]){try{fill()}catch(e){}
+    if(!q[qi+1]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}} /* fara muzica de pus nu intra nici interventii (altfel, cu toate categoriile debifate, radioul vorbea in gol) */
+  cancelXf();busy=true;skipAll=false;var g=gen;
   try{
     clearTimeout(loadT);
     if(ovr){try{setVol(userVol()*.18)}catch(e){}}
@@ -711,14 +726,14 @@ async function goNext(ovr){
       if(early){try{rgNote('ora '+hh+' anunțată cu '+Math.max(1,Math.round((due[0]-d.getTime())/1000))+' s înainte de ora fixă: piesa s-a terminat chiar atunci')}catch(e){}}
       hourOpen(due[0]);
       await announce('ORA EXACTĂ',full?greet(hh)+'! Este ora '+hh+tm+'. Ești la Radio Crăciun. '+cdText():'Este ora '+hh+tm+'.',hk)
-      if(full&&HO.length&&Math.random()<.28){
+      if(full&&HO.length&&!skipAll&&g===gen&&Math.random()<.28){
         var pool=HO.filter(function(x){return hh>=x[1]&&hh<=x[2]}).map(function(x){return x[0]});
         if(pool.length){var hr=pickTxt(pool);if(hr)await announce('LA MICROFON',hr,TK[hr],true)}}
     }
     while(running&&g===gen){
-      var CPP=CP();var k=CPP[pi++%CPP.length];k=regie(k);
+      var CPP=CP();var k=CPP[pi++%CPP.length];if(!skipAll)k=regie(k);
       if(k=='track')break;
-      if(!ann())continue;
+      if(!ann()||skipAll)continue;
       d=new Date();
       if(k=='jing'){var jl=JG.concat(JGP[part(d.getHours())]||[]);var jj=pickTxt(jl);if(!jj)break;await announce('JINGLE',jj,TK[jj]);pi--;continue} /* jingle-ul regiei nu ia locul unei piese si nu se lipeste de alta interventie */
       if(k=='link'){await linkBreak();continue}
@@ -739,7 +754,7 @@ async function goNext(ovr){
       else if(k=='spot'){var kd=daysLeft(),SL=cdOff(kd)?SP.filter(function(x){return x.indexOf('{N}')<0}):SP;var tx=pickTxt(SL);if(!tx)continue;await announce('MESAJ DE SĂRBĂTORI',tx.replace('{N}',dtxt(kd)),keysFor(tx,kd))}
     }
     if(running&&g===gen)playIndex(qi+1);
-  }catch(e){try{$('st').textContent='Eroare: '+e.message}catch(x){}if(running&&g===gen)setTimeout(function(){busy=false;playIndex(qi+1)},1500)}
+  }catch(e){try{$('st').textContent='Eroare: '+e.message}catch(x){}if(running&&g===gen)setTimeout(function(){if(running&&g===gen){busy=false;playIndex(qi+1)}},1500)}
   finally{if(g===gen)busy=false}
 }
 /* o piesa chiar a pornit: inchidem socotelile cu cele care n-au pornit inaintea ei */
@@ -824,14 +839,14 @@ function media(){
 }
 async function lock(){try{if($('wl').checked&&'wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(running&&document.visibilityState==='visible'){lock();setTimeout(function(){if(!running||busy||!player)return;var s=-2;try{s=player.getPlayerState()}catch(e){}if(s===0)goNext();else if(s!==1&&s!==3){try{player.playVideo()}catch(e){}}},800)}});
-function skip(){if(!running)return;cancelXf();if(busy){skipV=true;try{speechSynthesis.cancel()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}return}try{player.stopVideo()}catch(e){}goNext()}
+function skip(){if(!running)return;cancelXf();if(busy){skipAll=true;skipV=true;try{speechSynthesis.cancel()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}return}try{player.stopVideo()}catch(e){}goNext()}
 function back(){if(!running||busy)return;playIndex(qi-1)}
 async function start(){
   if(running)return;
   if(!ready){$('st').textContent='Playerul YouTube nu s-a încărcat încă. Verifică internetul și încearcă din nou.';return}
   initAudio();voxUnlock();if(!warmed)warm();
   resetQ();if(!q.length){$('st').textContent='Nu e nicio piesă selectată.';return}
-  gen++;var g=gen;running=true;qi=-1;pi=1;failRun=0;waitN=0;stuckIds=[];hDone=hourAt(Date.now(),0);
+  gen++;var g=gen;running=true;skipAll=false;qi=-1;pi=1;failRun=0;waitN=0;stuckIds=[];hDone=hourAt(Date.now(),0);
   $('go').textContent='⏹ Oprește radioul';$('prev').disabled=false;$('next').disabled=false;$('air').classList.add('on');$('airt').textContent='ON AIR';
   lock();clearInterval(watchT);watchT=setInterval(watch,5000);
   try{player.mute();setVol(0);player.loadVideoById(ldArgs(q[0]))}catch(e){}
@@ -852,10 +867,11 @@ function stop(){
 $('go').addEventListener('click',function(){running?stop():start()});
 $('next').addEventListener('click',skip);
 $('prev').addEventListener('click',back);
-$('vol').addEventListener('input',function(){fadeVol=-1;setVol(userVol())});
+$('vol').addEventListener('input',function(){fadeVol=-1;setVol(userVol());try{if(vox)vox.volume=voxVol(.3)}catch(e){}}); /* se aplica si clipului de voce care se aude chiar atunci */
 $('lk').addEventListener('click',likeCur);
 $('wl').addEventListener('change',function(){if(this.checked){if(running)lock()}else{try{if(wake)wake.release()}catch(e){}wake=null}});$('bn').addEventListener('click',banCur);
-$('tcp').addEventListener('click',function(){var t=tasteText();try{navigator.clipboard.writeText(t)}catch(e){}$('tast').textContent='Copiat: '+Object.keys(FAV).length+' favorite, '+Object.keys(BAN).length+' eliminate'});
+$('tcp').addEventListener('click',function(){var t=tasteText(),okc=function(){$('tast').textContent='Copiat: '+Object.keys(FAV).length+' favorite, '+Object.keys(BAN).length+' eliminate'};
+  try{navigator.clipboard.writeText(t).then(okc,function(){alertFallback(t)})}catch(e){alertFallback(t)}}); /* nu mai scrie „Copiat” daca telefonul n-a lasat copierea; atunci textul apare in jurnal, de copiat cu mana */
 $('tcl').addEventListener('click',function(){FAV={};BAN={};DEAD={};STK={};lsSet('fav',FAV);lsSet('ban',BAN);lsSet('dead',DEAD);lsSet('stk',STK);tasteInfo();resetQ()});
 $('logcopy').addEventListener('click',function(){
   var t=LOG.map(function(e){return hhmm(e[0])+' | '+e[1]+' | '+e[2]}).join('\n');
@@ -891,8 +907,8 @@ $('tcopy').addEventListener('click',function(){
   var txt=L.length?L.join('\n'):'(nicio tăietură salvată)';
   try{navigator.clipboard.writeText(txt).then(function(){$('tinfo').textContent='Copiat – trimite-mi textul.'},function(){alertFallback(txt)})}catch(e){alertFallback(txt)}
 });
-$('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running&&!busy){playIndex(0)}else if(!running){$('nextl').innerHTML='<li>Apasă „Pornește radioul”.</li>'}});
-Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.addEventListener('change',function(){resetQ();refreshInfo();if(running&&!busy){qi=-1;playIndex(0)}})});
+$('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running){if(busy)skip();else playIndex(0)}else{$('nextl').innerHTML='<li>Apasă „Pornește radioul”.</li>'}});
+Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.addEventListener('change',function(){resetQ();refreshInfo();if(running){if(busy)skip();else{qi=-1;playIndex(0)}}})});
 /* internetul a revenit: daca piesa canta sau se incarca, n-o luam de la capat; altfel o reincarcam fara s-o mai trecem o data in jurnal */
 window.addEventListener('online',function(){if(!running||busy||!cur)return;
   setTimeout(function(){if(!running||busy||!cur||xf)return;var s=-2;try{s=player.getPlayerState()}catch(e){}
