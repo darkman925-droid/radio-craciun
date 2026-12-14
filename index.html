@@ -525,7 +525,7 @@ function fadeOutDeck(pl,ms){
 function cancelXf(){if(!xf)return;xf=false;fadeVol=-1; /* volumul piesei care canta se reface la urmatoarea masuratoare */try{BP().pauseVideo();BP().mute()}catch(e){}}
 var xfTried=false;
 function xfade(){
-  if(xf||xfTried||!BP())return;xfTried=true; /* o singura incercare pe piesa */
+  if(xf||xfTried||!BP()||deckBad[1-dk])return;xfTried=true; /* o singura incercare pe piesa */
   var b=BP(),a=AP(),t0=Date.now(),t1=0,started=false;
   xf=true;
   try{b.unMute();b.setVolume(0);b.playVideo()}catch(e){xf=false;return}
@@ -569,11 +569,11 @@ function playIndex(i){
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];$('st').textContent='Se încarcă…';$('bar').style.width='0';$('t1').textContent='0:00';$('t2').textContent=fmt(songLen(cur));trimInfo();
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
   showNext();media();
-  clearTimeout(loadT);
+  clearTimeout(loadT);clearTimeout(swT);
   var instant=false;
   var hold=false,bs=-2;
   if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()){try{bs=BP().getPlayerState()}catch(e){}}
-  if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()&&bs!==1){ /* bs=1: playerul pregatit canta deja (nu ar mai anunta pornirea): incarcam piesa obisnuit */
+  if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()&&bs!==1&&!deckBad[1-dk]){ /* bs=1: playerul pregatit canta deja (nu ar mai anunta pornirea): incarcam piesa obisnuit */
     try{var old=AP();dk=1-dk;player=PL[dk];deckVis();
       player.unMute();setVol(0);player.playVideo();fadeOutDeck(old,900);prepId=null;instant=true;hold=prepAd; /* prepAd: reclama piesei, oprita la trecerea lina, continua de unde a ramas */
       $('st').textContent='';}catch(e){instant=false;hold=false;dk=1-dk;player=PL[dk];deckVis()}
@@ -586,6 +586,14 @@ function playIndex(i){
   preLd=null;preP=false;prepAd=false;uPause=false;
   adReset();armLoad(cur,16000);
   if(hold){adOn=true;adSince=adLast=Date.now();try{rgNote('reclamă YouTube înainte de '+cur[1]+' – '+cur[2])}catch(e){}adWait()}else adFast(); /* reclama continuata se aude imediat */
+  if(instant&&!hold){var sw=cur,sd=dk;swT=setTimeout(function(){ /* playerul pregatit n-a pornit in 4,5 s: piesa se incarca pe celalalt player, care merge, in loc sa fie sarita dupa 16 s */
+    if(!(running&&!busy&&cur===sw&&!sw.ok&&dk===sd&&!adOn&&!adDeck(dk)))return;
+    var st=-2;try{st=player.getPlayerState()}catch(e){}if(st===1)return;
+    deckBad[sd]++;try{player.stopVideo()}catch(e){}
+    dk=1-dk;player=PL[dk];deckVis();prepId=null;
+    try{rgNote('playerul pregătit nu a pornit: '+cur[1]+' – '+cur[2]+' reîncărcată pe celălalt player')}catch(e){}
+    try{player.unMute();setVol(0);player.loadVideoById(ldArgs(cur))}catch(e){}
+    adReset();armLoad(cur,16000);adFast()},4500)}
   setTimeout(prepNext,3000);
 }
 /* titlul rostit al fiecarei piese, legat de ID-ul clipului YouTube (nu de pozitia in lista, care se schimba cand se adauga sau se scot piese) */
@@ -859,6 +867,7 @@ function onErr(e,ix){
    Cat ruleaza reclama, playerul spune „nepornit" (-1), dar timpul lui curge; la piesa care doar se incarca timpul sta pe loc.
    Inainte, dupa 16 s piesa era socotita blocata si sarita, cu o abatere pe numele ei, iar reclama abandonata revenea la piesa urmatoare.
    Acum reclama e recunoscuta: se aude la volumul ascultatorului, piesa e asteptata si nu primeste nicio abatere. */
+var swT=null,deckBad=[0,0]; /* playerul pregatit care nu porneste pe acest telefon (13–14 dec: piesa de dupa o interventie vorbita „nu a pornit”) */
 var YAD=[{p:null,n:0,b:0,adv:false},{p:null,n:0,b:0,adv:false}],adOn=false,adSince=0,adLast=0,adCutN=0,prepAd=false,preLd=null,preP=false,adIv=null,uPause=false,uPauseT=0;
 function adReset(){adOn=false;adSince=0;adLast=0}
 function adScan(){ /* la fiecare jumatate de secunda, pe amandoua playerele */
@@ -945,7 +954,7 @@ async function start(){
   if(running)playIndex(0);
 }
 function stop(){
-  gen++;running=false;busy=false;xf=false;prepId=null;adReset();prepAd=false;preP=false;preLd=null;clearInterval(adIv);adIv=null;try{BP().stopVideo()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}clearTimeout(loadT);clearInterval(tickT);tickT=null;clearInterval(watchT);watchT=null;
+  gen++;running=false;busy=false;xf=false;prepId=null;clearTimeout(swT);adReset();prepAd=false;preP=false;preLd=null;clearInterval(adIv);adIv=null;try{BP().stopVideo()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}clearTimeout(loadT);clearInterval(tickT);tickT=null;clearInterval(watchT);watchT=null;
   try{speechSynthesis.cancel()}catch(e){}try{player.stopVideo()}catch(e){}
   try{if(wake)wake.release()}catch(e){}wake=null;
   $('go').textContent='▶ PORNEȘTE RADIOUL';$('prev').disabled=true;$('next').disabled=true;$('air').classList.remove('on');$('airt').textContent='OFF AIR';$('kind').textContent='';$('np').textContent='Oprit';$('art').textContent='';
