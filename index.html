@@ -264,6 +264,11 @@ var RG=[],RGL={mor:{gap:14,ad:2,news:2},day:{gap:18,ad:2,news:2},drv:{gap:14,ad:
 var RGMUS={'MUZICĂ':1,'TĂIETURĂ':1,'ORA EXACTĂ':1,'GUST':1,'EROARE':1};
 var RGJN=2;
 function rgJing(){try{if(!ann())return false;var n=0,i,e;for(i=LOG.length-1;i>=0&&n<RGJN;i--){e=LOG[i];if(e[1]=='TĂIETURĂ'||e[1]=='GUST'||e[1]=='EROARE')continue;if(e[1]!='MUZICĂ')return false;n++}return n>=RGJN}catch(x){return false}}
+/* Blocul cerut de regie cand a trecut prea mult timp fara vorba cadea, de regula, chiar inaintea blocului din ceas: se auzeau doua blocuri lipite,
+   cam un minut de vorba cu doua semnaturi (in simulari, o data la ~12 ore). rgBlocT = momentul ultimului bloc difuzat. */
+var rgBlocT=0;
+function blocMus(){var ms=0,bi;for(bi=LOG.length-1;bi>=0&&LOG[bi][0]>rgBlocT;bi--){if(LOG[bi][1]=='MUZICĂ')ms++}return ms} /* piese trecute in jurnal de la ultimul bloc */
+function blocAbia(){return !!rgBlocT&&blocMus()<2}
 function rgNote(t){RG.push([Date.now(),t]);if(RG.length>60)RG=RG.slice(-60);try{showRegie()}catch(e){}}
 function rgStats(){var now=Date.now(),L=RGL[dpart()],c={},last=0,mus=0,i,e;
   for(i=LOG.length-1;i>=0;i--){e=LOG[i];if(now-e[0]>3600000)break;if(e[1]=='TĂIETURĂ')continue;
@@ -277,6 +282,7 @@ function regie(k){
     /* reclama sau buletinul amanat nu lasa locul gol: dupa doua piese la rand intra un jingle in locul lui (altfel veneau trei piese una dupa alta) */
     if(k=='ad'&&(st.c['RECLAMĂ']||0)>=L.ad){rgNote('reclamă amânată: deja '+st.c['RECLAMĂ']+' în ultima oră ('+DPN[dpart()]+')');return rgJing()?'ident':'track'}
     if(k=='news'&&(st.c[nm.news]||0)>=L.news){rgNote('buletin amânat: deja '+st.c[nm.news]+' în ultima oră');return rgJing()?'ident':'track'}
+    if(k=='bloc'&&blocAbia()){rgNote('bloc sărit: ultimul a fost acum mai puțin de două piese');return 'skip'} /* doua blocuri vorbite la o piesa distanta sunt prea mult */
     if(k=='track'&&rgJing()){return 'jing'}
     if(k=='track'&&st.mus>=2&&st.min>=L.gap&&ann()&&LOG.length&&LOG[LOG.length-1][1]=='MUZICĂ'){rgNote('au trecut '+st.min+' min fără nicio intervenție ('+DPN[dpart()]+'): intră un bloc');return 'bloc'}
   }catch(e){}
@@ -286,6 +292,7 @@ function rgPlain(rem){try{if(!ann())return true; /* fara voce nu intra nimic int
   if(hourDue(Date.now()+(rem||0)*1000))return false; /* la capatul piesei se anunta ora */
   if(rgJing())return false; /* dupa doua piese vine un jingle, oricare ar fi rubrica */
   var CPP=CP(),k=CPP[pi%CPP.length],st=rgStats(),L=st.L;
+  if(k==='bloc'&&blocAbia())k=CPP[(pi+1)%CPP.length]; /* blocul din ceas va fi sarit (abia a fost unul): conteaza ce vine dupa el */
   if(k==='ad'){if((st.c['RECLAMĂ']||0)<L.ad)return false} /* reclama amanata de limita pe ora lasa locul piesei urmatoare: tot trecere lina (inainte era taietura seaca) */
   else if(k==='news'){if((st.c['BULETIN DE LA POLUL NORD']||0)<L.news)return false}
   else if(k!=='track')return false;
@@ -406,15 +413,16 @@ function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bi
 function resetQ(){cancelXf();q=[];qi=-1;clk=0;fill()}
 function showNext(){var h='',n=0,pp=pi,i=qi+1,run=0,j,e,L={ident:'Jingle',jing:'Jingle',bloc:'La microfon',dict:'Dicționarul de decembrie',fact:'Știați că?',spot:'Mesaj de sărbători',link:'La microfon',news:'Buletin de la Polul Nord',horo:'Horoscop de sărbători',sport:'Direct de la masă',ad:'Reclamă',corr:'Corespondentul nostru'};
   for(j=LOG.length-1;j>=0;j--){e=LOG[j][1];if(e=='TĂIETURĂ'||e=='GUST'||e=='EROARE')continue;if(e!='MUZICĂ')break;run++} /* cate piese au trecut la rand: dupa doua, regia pune un jingle */
-  var Q=q.slice(i);i=0;
+  var Q=q.slice(i);i=0;var bm=rgBlocT?blocMus():99; /* piese de la ultimul bloc: un bloc din ceas venit prea repede dupa altul e sarit */
   /* daca piesa curenta se termina la ora exacta, lista arata anuntul orei si piesa care va deschide ora (altfel arata o piesa care, dupa anunt, nu mai venea prima) */
   try{if(running&&cur){var endT=(lastP[cur[0]]||Date.now())+songLen(cur)*1000,hx=hourDue(Math.max(endT,Date.now()));
     if(hx){var hj=hourPick(hx[0])-(qi+1);if(hj>0&&hj<Q.length){Q.unshift(Q.splice(hj,1)[0])}
       h+='<li style="color:#e8b95a">🔔 Ora exactă</li>';n++;run=0}}}catch(x){Q=q.slice(qi+1)}
   while(n<9&&i<Q.length){var CPP=CP();var k=CPP[pp%CPP.length];pp++;
     if(k=='track'){if(run>=RGJN&&ann()){h+='<li style="color:#e8b95a">🔔 Jingle</li>';n++;run=0}
-      var s=Q[i++];h+='<li><b>'+esc(s[2])+'</b> · '+esc(s[1])+'</li>';n++;run++}
-    else if(ann()){h+='<li style="color:#e8b95a">🔔 '+(L[k]||'Intervenție')+'</li>';n++;run=0}}
+      var s=Q[i++];h+='<li><b>'+esc(s[2])+'</b> · '+esc(s[1])+'</li>';n++;run++;bm++}
+    else if(k=='bloc'&&bm<2){}
+    else if(ann()){h+='<li style="color:#e8b95a">🔔 '+(L[k]||'Intervenție')+'</li>';n++;run=0;if(k=='bloc')bm=0}}
   $('nextl').innerHTML=h||'<li>—</li>'}
 function refreshInfo(){var a=active(),c={};a.forEach(function(s){c[s[3][0]]=(c[s[3][0]]||0)+1});
   $('info').textContent=a.length+' piese · '+DPN[dpart()]+' · heavy rotation '+(c.P||0)+', recurente '+(c.A||0)+', clasice '+(c.G||0)+', moderne '+(c.M||0)+', colinde '+(c.I||0)+', haioase '+(c.F||0)+', non-Crăciun '+(c.N||0);}
@@ -648,6 +656,36 @@ function swArm(sw,sd,ms,late){clearTimeout(swT);swT=setTimeout(function(){
 var TCLIP={"2TA3IKH8Y5c":"t0","9UeGgZVQXhc":"t1","5QFKKap5V3U":"t3","UwY0VjJUzXQ":"t4","hLf0-lro8X8":"t5","n4oP0DhTpyQ":"t6","Kr_zo8ivUCY":"t8","UtSUTIc8TM4":"t11","v5ryZdpEHqM":"t12","moHobaO9TlM":"t13","Vs9FPx3_Slk":"t14","gLh5JzyKQqU":"t15","2RJ_IsGruho":"t16","oGoFhyVtQfE":"t18","9UwpVfZ_LPY":"t19","3naWt8_u35s":"t20","yBlm6moD-gA":"t21","dlQmppQHVMk":"t22","KA8QdKGG5lM":"t24","NT8pIpzDX0g":"t29","AN_R4pR1hck":"t30","yJ_m0lQ_k1c":"t35","1qYz7rfgLWE":"t36","7Ux2h2H313U":"t37","44bL90HP0Ys":"t38","E_hcT51Fo-8":"t39","Mk_GmhD053E":"t40","B6WnnZRSKYs":"t41","Ae7CtryWCkc":"t42","BGBUmDlvd3g":"t44","F2TcCrf1Imo":"t45","c6OCOrJLYwI":"t47","tcgM2zvlc-8":"t50","4EvZOXEoJ84":"t51","XZTzai1H9DM":"t52","MaA7B9cu4kU":"t55","YsMhPOalRLs":"t57","BvUPVzhlax8":"t58","NxuQx7eoEI8":"t59","bXlk2q_kt3I":"t60","05IFUqrhDBI":"t63","E8gmARGvPlI":"t64","uSjq7x67kzM":"t65","X2LcVwRfH-w":"t66","GMAxyfK-8ZE":"t67","eXj6Z8jmxFI":"t68","RH-xd5bPKTA":"t69","8JhBG5UyYP8":"t70","94Ye-3C1FC8":"t71","sc0sSu6pwU4":"t72","j9jbdgZidu8":"t73","7Rv3wfwIVBc":"t74","FhzNmEQg0EI":"t76","NJ6kJ7GWtv0":"t77","EihSq8oxMgM":"t78","cmm1gt_2SkQ":"t79","jwo6cP97-hU":"t80","N8NcQzMQN_U":"t81","8ruKEf_R00o":"t83","Vb_Pw2uZO0U":"t84","QJ5DOWPGxwg":"t86","Dkq3LD-4pmM":"t91","XtB0LqyJsdA":"t92","YfF10ow4YEo":"t95","7IFfZRVRbqM":"t96","qlWp9B7hr3A":"t97","f9q08QI7Vj0":"t98","gset79KMmt0":"t99","z1rYmzQ8C9Q":"t100","H-j57M4JSQ4":"t101","LUjn3RpkcKY":"t102","mxS8myID7ns":"t103","I5PyLwNZvhQ":"t104","WSUFzC6_fp8":"t106","sXIQK8lcOOc":"t107","uA4STm4hx7Q":"t108","RmF2rsDHOZc":"t109","2xttF0lM_Wk":"t111","7uXEA6dL5rA":"t112","-8hkswZVX2M":"t118","tuTWA6SBupY":"t121","Uy4_mgmJAjw":"t122","GOzi-gD7-ts":"t127","juQkSwVHmgU":"t129","0J7B0LAITtc":"t132","xp9rK8FmYog":"t133","_S6UKmOkugI":"t138","1MTqUbhogjw":"t139","kQIAhwv_reY":"t140","tEsYWchYhig":"t141","_xgJmKYx4SU":"t144","Pg4wbq6ksRY":"t145","l1zHFT4zsa8":"t148","4u0RvaRO9Mc":"t150","wKj92352UAE":"t151","cB66Xn7yvec":"t152","QUNUQHytdbQ":"t154","zcJXnvzM8f8":"t155","zgPvkmhS8-k":"t157","6eLnnZnXcX8":"t160","cglLJJ0Czo8":"t162","eVnFYrR2eTM":"t163","uJ5SjhsZ8Ik":"t164","GPgDpsDIsR8":"t168","AhrcC7hwtDY":"t169","wBMD_40fvGw":"t170","aXU8uJyT6Mc":"t171","S16-x1GOIvY":"t172","jYTkdU4wOd4":"t173","sK0R0z9ts7g":"t174","ce6y4EtF_0w":"t175","nOMs5YOTk2M":"t176","i7YhWvTH_Hw":"t177","xl8LOkdGlCk":"t178","iRMjEYlK4PU":"t179","OSLIFKYW1aQ":"t180","OjPm0o04lGE":"t181","OR07r0ZMFb8":"t182","g1mg_cN4S6A":"t183","Z_WMemdeizo":"t184","np2ZapISRzM":"t186","kBWoPaF2_Vc":"t187","3QMmgfCKyAw":"t188","FstKoLu3bzE":"t189","MkWlFLmm9IU":"t190","RZil-KqUlGE":"t191","AQUxt_sOACw":"t192","z6wEXY1yrGE":"t193","cM3-FwvH7i4":"t195","dZoxiPYQoEQ":"t197","RpRytoPz7mE":"t198","OMwKsDll5Yg":"t199","kgwdsWEWl5k":"t200","qaJLpWSeSkM":"t201","1NRI86jppHU":"t202","c8EKA9lgjSI":"t203","rsZqQC4ldWs":"t204","JwgcWsVK9C8":"t205","EfV_e3RI-gY":"t206","gtj9iEfGMFA":"t207","n5niNQR_3ew":"t208","mtdLCajOBpY":"t209","0T_--QApK7Y":"t210","LE_hj0TeBu4":"t212","ZWBZFnrILUA":"t213","yCzwFCNXWTY":"t214","k2tyc5O481I":"t215","odFc7iGz4gs":"t216","3MSQ1JAQU8Q":"t217","aHZ4KQ31x-E":"t218","7AyhQZvV2So":"t219","HbRzQ9Zxlfg":"t220","CoZDzcyLHAo":"t221","WePVN5Rr5-Q":"t224","WPCrTdDc0tA":"t225","O3nKDKYZ1c0":"t226","ShUIc1oNVMc":"t227","99-d5C7vNCU":"t228","5E1N4lEPRok":"t229","ViiKOlHKbGc":"t230","z1AD1Uzp_ZU":"t231","GPoOOOxdYp8":"t232","YcEyf7z16X4":"t53","11d3HxL3kEU":"t54","i1LETTN5n9I":"t113","DDqRphxQIgE":"t130","4kH0VI8er_w":"t161","2Fe11OlMiz8":"t185","dXa4g5bXPoQ":"t194","qWuZ86VzOI8":"t223"};
 function songKey(s){var k=TCLIP[s[0]];return (k&&VOXK[k])?k:null}
 var LOK=['o0','o1','o2','o3','o4','o6','o7','o8','o9'],LIK=['i0','i1','i2','i3','i4','i5','i6','i7','i9'],LRK=['r0','r1','r2','r7','r8','r9','r10','r11','r12','r13','r15','r24','r25','r26','r27','r30'];
+/* Replicile prezentatorului (LR) spun ceva despre piesa de dinainte sau despre cea care urmeaza. Fiecare are locul ei si, unde e cazul, conditia ei,
+   ca sa fie adevarata pentru piesele dintre care sta (pana acum se alegeau la intamplare: „O luăm mai domol acum" putea sta inaintea unei piese vioaie,
+   iar intr-un bloc „Sper că ți-a plăcut" venea la o jumatate de minut dupa piesa, inaintea lui „Urmează…").
+   loc: 'b' = imediat dupa piesa sau dupa „Ai ascultat…"; 'f' = imediat inaintea piesei urmatoare sau a lui „Urmează…"; 'n' = oriunde.
+   Datele vin din catalog: energia piesei (1 lenta, 2 medie, 3 vioaie), categoria, nivelul de rotatie, favoritele ascultatorului. */
+function sEn(x){return (x&&+x[5])||2}
+function sGr(x){var c=String((x&&x[3])||'').charAt(0);return c==='A'?'P':c} /* P si A sunt aceeasi grupa: Hituri */
+var LRW=[
+ ['b',null],                                                                            /* Sper că ți-a plăcut. */
+ ['b',function(p){return !!p&&!!(TIER[p[0]]||FAV[p[0]]||sGr(p)==='P')}],                /* O piesă care nu dă greș niciodată. */
+ ['b',function(p){var c=String((p&&p[3])||'').charAt(0);return c==='G'||c==='P'}],      /* Clasic, fără discuție. */
+ ['f',function(p,n){return !!p&&!!n&&sEn(p)===sEn(n)&&sGr(p)===sGr(n)}],                /* Rămânem în aceeași atmosferă. */
+ ['f',function(p,n){return !!p&&!!n&&(sEn(p)!==sEn(n)||sGr(p)!==sGr(n))}],              /* Schimbăm puțin tonul. */
+ ['n',null],                                                                            /* Mai avem multe, nu pleca. */
+ ['f',function(p,n){return !!n&&sEn(n)===3}],                                           /* Un pic de voie bună, ce zici? */
+ ['f',null],                                                                            /* Ascultă și asta, merită. */
+ ['b',null],                                                                            /* Se potrivește perfect cu ziua de azi. */
+ ['b',null],                                                                            /* Nu știu tu, dar eu am cântat. */
+ ['f',function(p,n){return !!p&&!!n&&sEn(n)===1&&sEn(p)>1}],                            /* O luăm mai domol acum. */
+ ['b',function(p){return !!p&&sEn(p)===3}],                                             /* Bradul deja dă din crengi. */
+ ['n',function(p,n,scurt){return !!scurt}],                                             /* Mergem înainte, fără pauză lungă. (nu intr-un bloc lung) */
+ ['n',null],                                                                            /* Pentru cine lucrează acum: curaj. */
+ ['n',null],                                                                            /* Pentru cine stă degeaba: bine faci. */
+ ['n',null]];                                                                           /* Mergem mai departe, că avem timp. (adaugata mai jos, cu LR.concat) */
+/* loc: 'b', 'f' sau 'bf' (replica sta intre piesa si piesa: merge oricare). Intoarce indexul din LR sau -1. */
+function lrOk(i,loc,pv,nx,scurt){var w=LRW[i]||['n',null];if(i>=LR.length||!LRK[i])return false; /* o replica adaugata fara regula se poate spune oriunde; testele cer o regula pentru fiecare */
+  if(w[0]!=='n'&&loc.indexOf(w[0])<0)return false;
+  try{return !w[1]||!!w[1](pv,nx,scurt)}catch(e){return false}}
+function lrPick(loc,pv,nx,scurt){var ok=[];for(var i=0;i<LR.length;i++){if(lrOk(i,loc,pv,nx,scurt))ok.push(LR[i])}
+  if(!ok.length)return -1;var t=pickTxt(ok);return LR.indexOf(t)}
 var TEME={
  'cadouri':['cadou','ambalat','pung','hartie','lista','mos craciun','pachet','nasa','secret santa','neambalat'],
  'cozonac si masa':['cozonac','sarmal','masa','mancar','mananc','salata','boeuf','prajitur','frigider','desert','turta','vin fiert','cuptor','felie','sarmalute'],
@@ -698,9 +736,10 @@ async function bigBreak(){
   }
   // 2. ieşirea din piesa de dinainte, in vocea prezentatorului
   var kp=pv?songKey(pv):null;
+  var bsAt=-1;
   if(kp&&Math.random()<.9){
     var oi=pickIdx(LO);
-    add('LA MICROFON',LO[oi]+' '+pv[1]+', cu '+pv[2]+'.',[LOK[oi],kp]);
+    if(add('LA MICROFON',LO[oi]+' '+pv[1]+', cu '+pv[2]+'.',[LOK[oi],kp]))bsAt=items.length-1;
   }
   // 3. miezul, doar voce curata, serios spre ironic
   var nwOk=true;try{var rs0=rgStats();nwOk=(rs0.c['BULETIN DE LA POLUL NORD']||0)<rs0.L.news}catch(e){} /* limita de buletine pe ora e valabila si in blocuri */
@@ -719,7 +758,12 @@ async function bigBreak(){
   // 4. o legatura scurta, apoi predarea
   if(items.length<3&&LS.length){var lt2=pot(LS);if(lt2&&!cuFundal(TK[lt2]))add('LA MICROFON',lt2,TK[lt2])}
   if(items.length<3&&NW.length&&nwOk){var nt2=pot(NW);if(nt2)add('BULETIN DE LA POLUL NORD',nt2,TK[nt2])}
-  if(Math.random()<.5){var ri=pickIdx(LR);add('LA MICROFON',LR[ri],[LRK[ri]])}
+  /* replica prezentatorului, o data din doua: despre piesa de dinainte doar lipita de „Ai ascultat…", despre cea care urmeaza doar inaintea lui „Urmează…" */
+  if(Math.random()<.5){
+    var laB=(bsAt>=0&&Math.random()<.5),ri=lrPick(laB?'b':'f',pv,nx,false);
+    if(ri>=0){
+      if(laB){var dr=durKeys([LRK[ri]])||LR[ri].length/14;if(spent+dr<=budget){items.splice(bsAt+1,0,['LA MICROFON',LR[ri],[LRK[ri]]]);spent+=dr}}
+      else add('LA MICROFON',LR[ri],[LRK[ri]])}}
   var ii=pickIdx(LI),kn=songKey(nx);
   if(kn)items.push(['LA MICROFON',LI[ii]+' '+nx[1]+', cu '+nx[2]+'.',[LIK[ii],kn]]);
   window.__lastBloc={sec:Math.round(spent),fundaluri:fundaluri,etichete:etichete,
@@ -729,12 +773,11 @@ async function bigBreak(){
     await announce(items[i][0],items[i][1],items[i][2],i===items.length-1);
   }
 }
-async function linkBreak(){
+async function linkBreak(dupa){ /* dupa = in aceeasi pauza s-a mai spus ceva inainte (ora exacta) */
   var pv=q[qi],nx=q[qi+1];
   if(!pv||!nx)return;
   var kp=songKey(pv),kn=songKey(nx);
   var oi=pickIdx(LO),ii=pickIdx(LI);
-  var ri=pickIdx(LR);
   var sh=Math.random(),shape=sh<.09?'solo':sh<.50?'full':sh<.70?'both':sh<.87?'fwd':'back';
   var keys=[],txt='';
   if(shape==='solo'&&LS.length){
@@ -742,14 +785,21 @@ async function linkBreak(){
     if(lt){await announce('LA MICROFON',lt,TK[lt],true);return}
   }
   if(shape!=='fwd'&&kp){txt=LO[oi]+' '+pv[1]+', cu '+pv[2]+'.';keys.push(LOK[oi],kp)}
-  if(shape==='full'||shape==='back'){txt+=(txt?' ':'')+LR[ri];keys.push(LRK[ri])}
   if(shape==='full'||shape==='back'){
+    /* gandul sau mesajul de dupa replica se alege intai: de el depinde ce replica are voie */
+    var ext='',exk=null;
     if(LS.length&&Math.random()<.45){var ex=pickTxt(LS);
-      if(ex&&!cuFundal(TK[ex])){txt+=(txt?' ':'')+ex;keys=keys.concat(TK[ex]||[])}}
+      if(ex&&!cuFundal(TK[ex])){ext=ex;exk=TK[ex]||[]}}
     else if(SP.length&&Math.random()<.30){
       var kd2=daysLeft(),SL2=cdOff(kd2)?SP.filter(function(x){return x.indexOf('{N}')<0}):SP;
       var ex2=pickTxt(SL2);
-      if(ex2){var k2=keysFor(ex2,kd2);if(k2&&!cuFundal(k2)){txt+=(txt?' ':'')+ex2.replace('{N}',dtxt(kd2));keys=keys.concat(k2)}}}
+      if(ex2){var k2=keysFor(ex2,kd2);if(k2&&!cuFundal(k2)){ext=ex2.replace('{N}',dtxt(kd2));exk=k2}}}
+    /* replica sta imediat dupa piesa (sau dupa „Ai ascultat…"): poate vorbi despre ea; despre piesa care urmeaza, doar daca intre ele nu mai intra alt text */
+    var loc=ext?'b':'bf';
+    if(dupa&&!kp)loc=ext?'':'f'; /* fara „Ai ascultat…" si dupa ora exacta, replica nu mai sta langa piesa de dinainte: nu vorbeste despre ea */
+    var ri=lrPick(loc,pv,nx,!ext&&!dupa); /* „fără pauză lungă" doar intr-o legatura cu adevarat scurta */
+    if(ri>=0){txt+=(txt?' ':'')+LR[ri];keys.push(LRK[ri])}
+    if(ext){txt+=(txt?' ':'')+ext;keys=keys.concat(exk)}
   }
   if(shape!=='back'&&kn){txt+=(txt?' ':'')+LI[ii]+' '+nx[1]+', cu '+nx[2]+'.';keys.push(LIK[ii],kn)}
   if(!keys.length)return;
@@ -822,13 +872,15 @@ async function goNext(ovr){
         if(pool.length){var hr=pickTxt(pool);if(hr)await announce('LA MICROFON',hr,TK[hr],true)}}
     }
     while(running&&g===gen){
-      var CPP=CP();var k=CPP[pi++%CPP.length];if(!skipAll)k=regie(k);
+      var CPP=CP();var k0=CPP[pi++%CPP.length],k=k0;if(!skipAll)k=regie(k);
       if(k=='track')break;
-      if(!ann()||skipAll)continue;
+      if(k=='skip'||!ann()||skipAll)continue;
       d=new Date();
       if(k=='jing'){var jl=JG.concat(JGP[part(d.getHours())]||[]);var jj=pickTxt(jl);if(!jj)break;await announce('JINGLE',jj,TK[jj]);pi--;continue} /* jingle-ul regiei nu ia locul unei piese si nu se lipeste de alta interventie */
-      if(k=='link'){await linkBreak();continue}
-      if(k=='bloc'){await bigBreak();continue}
+      if(k=='link'){await linkBreak(!!due);continue} /* dupa ora exacta legatura nu mai e lipita de piesa */
+      if(k=='bloc'){var e0=LOG[LOG.length-1];await bigBreak();
+        if(LOG[LOG.length-1]!==e0){rgBlocT=LOG[LOG.length-1][0];if(k0=='track')pi--} /* blocul cerut de regie (prea mult timp fara vorba) sta in locul nimanui: dupa el intra piesa, nu si rubrica urmatoare din ceas */
+        continue}
       if(k=='dict'){var dq=pickTxt(DICT);if(!dq)continue;await announce('DICȚIONARUL DE DECEMBRIE',dq,TK[dq]);continue}
       if(k=='ad'){var at=pickTxt(AD);if(!at)continue;await announce('RECLAMĂ',at,TK[at]);continue}
       if(k=='corr'){if(!CO.length)continue;var ct=CO[st.co++%CO.length];await announce('CORESPONDENTUL NOSTRU',ct,TK[ct],true);continue}
@@ -882,13 +934,24 @@ function unplay(s,restore){
     if(rotUndo[5]===undefined)delete lastTi[rotUndo[4]];else lastTi[rotUndo[4]]=rotUndo[5];
     saveRot()}
 }
+/* Piesa n-a pornit pe playerul de pe post: urmatoarea incercare se face pe celalalt player.
+   Daca a cazut internetul nu se pierde nimic (nu merge niciunul si incercarile continua, pe rand). Daca s-a agatat doar un player, radioul isi revine
+   la prima incercare; inainte incerca la nesfarsit pe acelasi player si tacea pana la reincarcarea paginii (simulare, 14 dec: 11 minute de liniste
+   cu „Trecere lină" debifata si playerul de pe post blocat). Playerul parasit ramane cu abatere pana porneste din nou la o trecere lina. */
+function deckSwap(note){try{
+  var o=PL[1-dk];if(!o||typeof o.loadVideoById!=='function')return; /* celalalt player nu s-a incarcat: ramanem pe acesta, ca pana acum */
+  var d=dk;deckBad[d]++;try{player.mute();player.stopVideo()}catch(e){}
+  dk=1-dk;player=PL[dk];deckVis();prepId=null;prepAd=false;if(cur)cur.inst=-1;
+  if(note)rgNote('piesa n-a pornit pe playerul '+(d?'B':'A')+': următoarea încercare, pe playerul '+(dk?'B':'A'));
+}catch(e){}}
 /* piesa curenta nu a pornit. Primele trei la rand: trecem la urmatoarea. De la a patra e aproape sigur internetul:
    nu mai trecem prin tot catalogul (ar umple jurnalul si ar strica rotatia), ci reincercam aceeasi piesa pana revine. */
 function stuck(why,quiet){
   if(!running||!cur||busy)return;
   var ad=adOn;if(ad){adCutN++;if(why.indexOf('reclamă')<0)why='reclamă YouTube blocată'}
-  else{var ins=(cur.inst===dk);why+=', stare '+pst(player)+(ins?', pregătit':'');if(ins)deckBad[dk]++} /* cauza, pe cat se vede din pagina; „pregatit" = pornire directa pe al doilea player */
+  else{var ins=(cur.inst===dk);why+=', stare '+pst(player)+(ins?', pregătit':'')} /* cauza, pe cat se vede din pagina; „pregatit" = pornire directa pe al doilea player */
   failRun++;lastOk=Date.now();clearTimeout(loadT);clearTimeout(swT);
+  if(!ad)deckSwap(failRun<=3); /* urmatoarea incercare se face pe celalalt player */
   if(failRun<=3){try{unplay(cur,false);if(!ad)stuckIds.push(cur[0]);logAdd('EROARE','nu a pornit ('+why+'): '+cur[1]+' – '+cur[2])}catch(e){} /* dupa o reclama prea lunga piesa nu primeste abatere */
     $('st').textContent='Piesa nu pornește, trec mai departe…';playIndex(qi+1);return}
   if(failRun===4){try{logAdd('EROARE','muzica nu pornește (probabil a căzut internetul): reîncerc până revine')}catch(e){}}
@@ -923,7 +986,7 @@ var swT=null,deckBad=[0,0];
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='14 dec, 21:54',BUILDN=202612142154;
+var BUILD='14 dec, 23:26',BUILDN=202612142326;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
@@ -1009,7 +1072,14 @@ function media(){
 }
 async function lock(){try{if($('wl').checked&&'wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(running&&document.visibilityState==='visible'){lock();setTimeout(function(){if(!running||busy||!player)return;var s=-2;try{s=player.getPlayerState()}catch(e){}if(s===0){if(cur&&cur.ok)goNext()}else if(s!==1&&s!==3){try{player.playVideo()}catch(e){}}},800)}}); /* „terminat" inainte ca piesa noua sa porneasca = starea piesei dinainte: nu facem nimic, incarcarea e in curs */
-function skip(){if(!running)return;cancelXf();if(busy){skipAll=true;skipV=true;try{speechSynthesis.cancel()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}return}try{player.stopVideo()}catch(e){}goNext()}
+function skip(){if(!running)return;cancelXf();if(busy){skipAll=true;skipV=true;try{speechSynthesis.cancel()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}return}
+  /* ⏭, 👎 sau „următoarea" de pe ecranul de blocare ori din mașină, apăsate pe o piesă: intră direct piesa următoare.
+     Rubrica de la rând (jingle, prezentator, bloc, ora exactă) nu se pierde: rămâne pentru sfârșitul firesc al unei piese.
+     Înainte ⏭ trecea prin regie: după o piesă sărită la câteva secunde prezentatorul spunea „Ai ascultat… Sper că ți-a plăcut",
+     iar cine căuta o piesă primea vorbă între apăsări. */
+  if(!q[qi+1]){try{fill()}catch(e){}}
+  if(!q[qi+1]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}
+  try{player.stopVideo()}catch(e){}clearTimeout(loadT);playIndex(qi+1)}
 function back(){if(!running||busy)return;playIndex(qi-1)}
 async function start(){
   if(running)return;
