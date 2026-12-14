@@ -424,15 +424,38 @@ function loadVoices(){try{var v=speechSynthesis.getVoices()||[];var ro=v.filter(
   vc.disabled=false;
   vi.textContent='Trei voci: Andrada la microfon, Mira pe jingle-uri, Livox pe reclame. Jingle-urile au fundal muzical.'}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;var vt=0,vi2=setInterval(function(){loadVoices();if(roVoice||++vt>10)clearInterval(vi2)},700)}catch(e){loadVoices()}
-/* Iesirea audio tinuta treaza cat merge radioul: un semnal neauzit (-80 dB) curge mereu.
-   14 dec: in masina (Bluetooth) inceputul orei exacte si al unor jingle-uri se pierdea: in pauzele scurte dintre piesa si voce legatura audio adormea,
-   iar la trezire inghitea prima secunda din clip. Clipurile al caror sunet incepe imediat (ora, jingle-urile vechi) erau cele taiate. */
-var keepSrc=null;
+/* Iesirea audio tinuta treaza cat merge radioul.
+   14 dec: prin Bluetooth (masina, boxa, casti) inceputul orei exacte si al jingle-urilor care incep direct cu sunet se pierdea, cam doua secunde.
+   Cauza cunoscuta: dupa cateva secunde de liniste deplina (finalul mut al clipului, apoi pauza dinaintea vocii) aparatul Bluetooth trece in asteptare
+   si pierde inceputul sunetului urmator. Remediul obisnuit este un semnal neauzit care curge mereu, ca linistea deplina sa nu mai existe:
+   - un ton de 12 Hz la 1% din volum: sub 20 Hz nu se aude, dar trece intreg prin orice codec Bluetooth (zgomotul foarte slab poate fi aruncat de codec);
+   - un zgomot foarte slab (-80 dB), pentru aparatele care se uita doar daca semnalul e exact zero.
+   Pe Android, Chrome opreste singur iesirea Web Audio dupa 30 s de liniste; cu acest semnal ea ramane deschisa. */
+var keepSrc=null,keepOsc=null,keepG=null;
 function keepAwake(on){try{
-  if(!on){if(keepSrc){keepSrc.stop();keepSrc.disconnect()}keepSrc=null;return}
-  if(!ctx||keepSrc)return;
-  var sr=ctx.sampleRate,b=ctx.createBuffer(1,sr,sr),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*1e-4;
-  var src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(ctx.destination);src.start();keepSrc=src}catch(e){keepSrc=null}}
+  if(!on){
+    if(keepSrc){try{keepSrc.stop()}catch(e){}try{keepSrc.disconnect()}catch(e){}}keepSrc=null;
+    if(keepOsc){var o0=keepOsc,g0=keepG;keepOsc=null;keepG=null; /* tonul coboara lin la zero: oprit brusc ar da un mic pocnet */
+      try{var t0=ctx.currentTime+.03;g0.gain.setTargetAtTime(0,t0,.05);o0.onended=function(){try{g0.disconnect()}catch(e){}};o0.stop(t0+.5)}catch(e){try{o0.stop()}catch(x){}try{g0.disconnect()}catch(x){}}}
+    return}
+  if(!ctx)return;
+  if(!keepSrc){var sr=ctx.sampleRate,b=ctx.createBuffer(1,sr,sr),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*1e-4;
+    var src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(ctx.destination);src.start();keepSrc=src}
+  if(!keepOsc){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=12;
+    g.gain.setValueAtTime(0,ctx.currentTime);g.gain.setTargetAtTime(.01,ctx.currentTime,.08); /* urca lin la 1% */
+    o.connect(g);g.connect(ctx.destination);o.start();keepOsc=o;keepG=g}
+}catch(e){}}
+/* Verificat la fiecare 5 s cat merge radioul:
+   - daca telefonul a oprit contextul audio (apel, alta aplicatie), il repornim: altfel semnalul de mai sus si clopoteii ar tacea pana la urmatoarea pornire;
+   - radio lasat pe pauza mai mult de doua minute: semnalul se opreste, ca boxa sau castile sa se poata stinge singure; la reluare porneste din nou. */
+var keepPausedAt=0;
+function keepCheck(){try{
+  if(!running)return;
+  if(ctx&&ctx.state==='suspended'){var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}
+  var s=-2;try{s=player.getPlayerState()}catch(e){}
+  if(s===2&&!busy){if(!keepPausedAt)keepPausedAt=Date.now();else if(Date.now()-keepPausedAt>120000&&(keepSrc||keepOsc))keepAwake(false)}
+  else{keepPausedAt=0;if(!keepSrc||!keepOsc)keepAwake(true)}
+}catch(e){}}
 function initAudio(){try{if(ctx&&ctx.state!=='closed'){ctx.resume();return}var C=window.AudioContext||window.webkitAudioContext;ctx=new C();ctx.resume()}catch(e){ctx=null}} /* la fiecare pornire se refoloseste acelasi context audio, nu se face altul */
 function bell(m,t,d,v){var f=440*Math.pow(2,(m-69)/12);[[f,.18,2],[f*2.76,.06,.9],[f*5.4,.025,.4]].forEach(function(x){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=x[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(x[1]*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d*x[2]+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d*x[2]+.5)})}
 var STS=[[[79,0],[84,.35],[88,.7],[91,1.1]],[[84,0],[88,.3],[84,.6],[79,1],[84,1.4]],[[76,0],[79,.4],[83,.8],[88,1.2],[91,1.6]]];
@@ -927,6 +950,7 @@ function tick(){
   if(Math.abs(f-fadeVol)>.02||f===1&&fadeVol!==1){fadeVol=f;setVol(userVol()*f)}
 }
 function watch(){
+  keepCheck();
   if(!running||busy||!cur||!player||xf)return;
   var s=-2;try{s=player.getPlayerState()}catch(e){}
   if(s===1||s===3||s===2){if(s!==2)lastOk=Date.now();return}
@@ -948,7 +972,7 @@ function back(){if(!running||busy)return;playIndex(qi-1)}
 async function start(){
   if(running)return;
   if(!ready){$('st').textContent='Playerul YouTube nu s-a încărcat încă. Verifică internetul și încearcă din nou.';return}
-  initAudio();keepAwake(true);voxUnlock();if(!warmed)warm();
+  initAudio();keepPausedAt=0;keepAwake(true);voxUnlock();if(!warmed)warm();
   resetQ();if(!q.length){$('st').textContent='Nu e nicio piesă selectată.';return}
   gen++;var g=gen;running=true;skipAll=false;qi=-1;pi=1;failRun=0;waitN=0;stuckIds=[];hDone=hourAt(Date.now(),0);
   $('go').textContent='⏹ Oprește radioul';$('prev').disabled=false;$('next').disabled=false;$('air').classList.add('on');$('airt').textContent='ON AIR';
