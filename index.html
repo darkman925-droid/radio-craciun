@@ -424,6 +424,15 @@ function loadVoices(){try{var v=speechSynthesis.getVoices()||[];var ro=v.filter(
   vc.disabled=false;
   vi.textContent='Trei voci: Andrada la microfon, Mira pe jingle-uri, Livox pe reclame. Jingle-urile au fundal muzical.'}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;var vt=0,vi2=setInterval(function(){loadVoices();if(roVoice||++vt>10)clearInterval(vi2)},700)}catch(e){loadVoices()}
+/* Iesirea audio tinuta treaza cat merge radioul: un semnal neauzit (-80 dB) curge mereu.
+   14 dec: in masina (Bluetooth) inceputul orei exacte si al unor jingle-uri se pierdea: in pauzele scurte dintre piesa si voce legatura audio adormea,
+   iar la trezire inghitea prima secunda din clip. Clipurile al caror sunet incepe imediat (ora, jingle-urile vechi) erau cele taiate. */
+var keepSrc=null;
+function keepAwake(on){try{
+  if(!on){if(keepSrc){keepSrc.stop();keepSrc.disconnect()}keepSrc=null;return}
+  if(!ctx||keepSrc)return;
+  var sr=ctx.sampleRate,b=ctx.createBuffer(1,sr,sr),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*1e-4;
+  var src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(ctx.destination);src.start();keepSrc=src}catch(e){keepSrc=null}}
 function initAudio(){try{if(ctx&&ctx.state!=='closed'){ctx.resume();return}var C=window.AudioContext||window.webkitAudioContext;ctx=new C();ctx.resume()}catch(e){ctx=null}} /* la fiecare pornire se refoloseste acelasi context audio, nu se face altul */
 function bell(m,t,d,v){var f=440*Math.pow(2,(m-69)/12);[[f,.18,2],[f*2.76,.06,.9],[f*5.4,.025,.4]].forEach(function(x){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=x[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(x[1]*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d*x[2]+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d*x[2]+.5)})}
 var STS=[[[79,0],[84,.35],[88,.7],[91,1.1]],[[84,0],[88,.3],[84,.6],[79,1],[84,1.4]],[[76,0],[79,.4],[83,.8],[88,1.2],[91,1.6]]];
@@ -939,7 +948,7 @@ function back(){if(!running||busy)return;playIndex(qi-1)}
 async function start(){
   if(running)return;
   if(!ready){$('st').textContent='Playerul YouTube nu s-a încărcat încă. Verifică internetul și încearcă din nou.';return}
-  initAudio();voxUnlock();if(!warmed)warm();
+  initAudio();keepAwake(true);voxUnlock();if(!warmed)warm();
   resetQ();if(!q.length){$('st').textContent='Nu e nicio piesă selectată.';return}
   gen++;var g=gen;running=true;skipAll=false;qi=-1;pi=1;failRun=0;waitN=0;stuckIds=[];hDone=hourAt(Date.now(),0);
   $('go').textContent='⏹ Oprește radioul';$('prev').disabled=false;$('next').disabled=false;$('air').classList.add('on');$('airt').textContent='ON AIR';
@@ -956,7 +965,7 @@ async function start(){
 function stop(){
   gen++;running=false;busy=false;xf=false;prepId=null;clearTimeout(swT);adReset();prepAd=false;preP=false;preLd=null;clearInterval(adIv);adIv=null;try{BP().stopVideo()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}clearTimeout(loadT);clearInterval(tickT);tickT=null;clearInterval(watchT);watchT=null;
   try{speechSynthesis.cancel()}catch(e){}try{player.stopVideo()}catch(e){}
-  try{if(wake)wake.release()}catch(e){}wake=null;
+  try{if(wake)wake.release()}catch(e){}wake=null;keepAwake(false);
   $('go').textContent='▶ PORNEȘTE RADIOUL';$('prev').disabled=true;$('next').disabled=true;$('air').classList.remove('on');$('airt').textContent='OFF AIR';$('kind').textContent='';$('np').textContent='Oprit';$('art').textContent='';
   failRun=0;try{tasteInfo()}catch(e){}
 }
