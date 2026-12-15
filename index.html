@@ -238,7 +238,55 @@ function ldArgs(s){var a=trimOf(s[0]),o={videoId:s[0]};
   return o}
 var lastT=lsObj('lastT');
 (function(){var cut=Date.now()-7*864e5;for(var k in lastT){if(lastT[k]<cut)delete lastT[k]}})();
+/* Texte adevarate doar la anumite ore sau in anumite zile (15 dec). Cheia e inceputul textului, fiindca tabelele se amesteca la pornire.
+   w = doar in zile lucratoare (luni-vineri, fara 25-26 dec si 1-2 ian); h:[a,b] = doar de la ora a pana la ora b (b exclus; a>b = peste miezul noptii);
+   pre = doar pana in Ajun inclusiv (nu din 25 dec pana la sfarsitul lui ianuarie); d25 = doar pe 25 decembrie.
+   Inainte, „Azi ai două obiective: să ajungi la muncă” putea intra sambata sau in dimineata de Craciun, „afară e întuneric” la 11, iar „Moșul e pe drum” pe 26. */
+var TWIN=[
+ ["Radio Crăciun. La ora asta, singurul c",{w:1,h:[0,11]}],
+ ["Bună dimineața. Azi ai două ob",{w:1,h:[0,10]}],
+ ["Pauza de masă e scurtă, lista ",{w:1,h:[12,15],pre:1}],
+ ["Radio Crăciun. Ședința de la o",{w:1,h:[15,24]}],
+ ["Radio Crăciun. La ora asta, în",{w:1}],
+ ["Prânz de decembrie. Dacă ai mâ",{w:1,h:[12,15]}],
+ ["La ora asta, jumătate din biro",{w:1,pre:1}],
+ ["Dimineață de decembrie: afară ",{h:[0,8]}],
+ ["Radio Crăciun. Dacă ți-ai pus ",{h:[0,8]}],
+ ["Bună dimineața. Dacă te-ai tre",{h:[0,10]}],
+ ["Bună dimineața. În decembrie, ",{h:[0,10]}],
+ ["Dacă te-ai spălat pe dinți cu ",{h:[0,10]}],
+ ["Radio Crăciun. La ora asta, pa",{h:[0,10]}],
+ ["Dimineață de decembrie: cafea,",{h:[0,10]}],
+ ["După-amiază de decembrie. Se î",{h:[16,24]}],
+ ["Noapte bună. Mâine o luăm de l",{h:[23,3]}],
+ ["Ajun. Dacă mai ai un cadou nea",{h:[16,24]}],
+ ["Radio Crăciun. La ora asta, Mo",{pre:1}],
+ ["Noapte bună. Dacă mai ești tre",{pre:1}],
+ ["Radio Crăciun. Noaptea e momen",{pre:1}],
+ ["Dacă ai zis „mai iau doar un c",{pre:1}],
+ ["Radio Crăciun. Un sfat practic",{pre:1}],
+ ["Bună dimineața. Un ceai, un co",{pre:1}],
+ ["Bună seara. Dacă ai ascuns cad",{pre:1}],
+ ["Radio Crăciun. În familie, cea",{pre:1}],
+ ["Ai uitat să cumperi cadouri? N",{pre:1}],
+ ["Un gând bun pentru cineva care",{pre:1}],
+ ["Bilet de la Moș. Am primit lis",{pre:1}],
+ ["Bilet de la Moș. Atenție, nu m",{pre:1}],
+ ["Bilet de la Moș. Dragi părinți",{pre:1}],
+ ["Buletin de la Polul Nord. Infotrafic l",{pre:1}],
+ ["Undeva, cineva împachetează ac",{pre:1}],
+ ["E Crăciunul. Dacă te-ai trezit",{d25:1}],
+ ["Astăzi e Crăciunul. Singura ur",{d25:1}]];
+var TWC={};
+function twRule(t){if(Object.prototype.hasOwnProperty.call(TWC,t))return TWC[t];var r=null,i;for(i=0;i<TWIN.length;i++){if(t.indexOf(TWIN[i][0])===0){r=TWIN[i][1];break}}TWC[t]=r;return r}
+function txtOk(t){var r=twRule(String(t));if(!r)return true;var d=new Date(),h=d.getHours(),m=d.getMonth(),z=d.getDate(),wd=d.getDay();
+  if(r.w&&(wd===0||wd===6||(m===11&&(z===25||z===26))||(m===0&&(z===1||z===2))))return false;
+  if(r.h){var a=r.h[0],b=r.h[1];if(a<b?!(h>=a&&h<b):!(h>=a||h<b))return false}
+  if(r.pre&&((m===11&&z>=25)||m===0))return false;
+  if(r.d25&&!(m===11&&z===25))return false;
+  return true}
 function pickTxt(L){if(!L||!L.length)return null;var now=Date.now();
+  var Lf=L.filter(txtOk);if(Lf.length)L=Lf; /* daca nu ramane niciun text potrivit cu ora si ziua, se alege din toata lista: rubrica nu ramane goala */
   var sc=L.map(function(t){return [now-(lastT[t]||0),t]});
   sc.sort(function(a,b){return b[0]-a[0]});
   var k=Math.max(2,Math.ceil(sc.length*0.25));if(k>sc.length-1)k=Math.max(1,sc.length-1); /* niciodata textul abia folosit, daca exista altul */
@@ -479,14 +527,35 @@ function sting(){if(!ctx)return 600;try{ctx.resume();var t=ctx.currentTime+.05,p
 var vox=null,skipV=false,gen=0,vurl={},SIL='data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 function voxUnlock(){try{vox=vox||new Audio();vox.src=SIL;vox.volume=1;var p=vox.play();if(p&&p.catch)p.catch(function(){})}catch(e){vox=null}}
 var vpre={};
+/* Clipurile de voce se tin in memoria de lunga durata a browserului (Cache Storage), nu doar in cea obisnuita (15 dec).
+   GitHub Pages schimba semnatura (ETag) fiecarui fisier la fiecare publicare, asa ca dupa orice versiune noua a paginii telefonul descarca din nou
+   toate clipurile (16 MB), desi niciunul nu s-a schimbat. Cheia din memorie = numele clipului + revizia lui din CREV:
+   UN CLIP REINREGISTRAT SUB ACELASI NUME TREBUIE SA PRIMEASCA REVIZIE NOUA IN CREV (de ex. CREV={t194:2}), altfel telefoanele raman cu cel vechi.
+   Orice eroare a memoriei (browser vechi, pagina deschisa nesigur, memorie plina) duce la descarcarea obisnuita, ca inainte. */
+var CNAME='rc-clips-v1',CREV={},cstore=null;
+function cOpen(){if(cstore)return cstore;
+  try{if(!(window.caches&&caches.open)){cstore=Promise.resolve(null);return cstore}
+    cstore=caches.open(CNAME).then(function(c){
+      try{caches.keys().then(function(ns){ns.forEach(function(n){if(n.indexOf('rc-clips-')===0&&n!==CNAME){try{caches.delete(n).catch(function(){})}catch(e){}}})}).catch(function(){})}catch(e){}
+      return c},function(){return null})}
+  catch(e){cstore=Promise.resolve(null)}
+  return cstore}
+function cKey(k){return 'v/'+k+'.mp3'+(CREV[k]?'?r='+CREV[k]:'')}
+function clipBlob(k){
+  function net(c){return fetch(cKey(k)).then(function(r){if(!r.ok)throw 0;var cp=null;try{if(c)cp=r.clone()}catch(e){}
+    return r.blob().then(function(b){if(c&&cp&&b.size>0){try{c.put(cKey(k),cp).catch(function(){})}catch(e){}}return b})})}
+  return cOpen().then(function(c){if(!c)return net(null);
+    var m;try{m=c.match(cKey(k),{ignoreVary:true})}catch(e){return net(null)}
+    return m.then(function(hit){return hit?hit.blob().then(function(b){return b.size>0?b:net(c)}):net(c)},function(){return net(null)})})}
 function pre(k){if(vpre[k])return vpre[k];
   if(window.VOX&&VOX[k]){var s=atob(VOX[k]),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);
     return vpre[k]=Promise.resolve(URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})))}
-  return vpre[k]=fetch('v/'+k+'.mp3').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return URL.createObjectURL(b)}).catch(function(){return 'v/'+k+'.mp3'})}
+  return vpre[k]=clipBlob(k).then(function(b){return URL.createObjectURL(b)}).catch(function(){return 'v/'+k+'.mp3'})}
 function b2u(k){return vurl[k]||('v/'+k+'.mp3')}
 var warmed=0;
-function warm(){if(window.VOX){warmed=1;return}var all=Object.keys(VOXK),first=[],last=[];
-  all.forEach(function(k){(/^t\d+$/.test(k)?last:first).push(k)});
+function warm(){if(window.VOX){warmed=1;return}var all=Object.keys(VOXK),first=[],last=[],used={},id;
+  for(id in TCLIP)used[TCLIP[id]]=1; /* titlurile rostite ale pieselor scoase din catalog nu se mai preincarca (63 de clipuri, 1 MB); la nevoie se incarca pe loc */
+  all.forEach(function(k){if(/^t\d+$/.test(k)){if(used[k])last.push(k)}else first.push(k)});
   var ks=first.concat(last),i=0;
   function nx(){if(i>=ks.length){warmed=1;return}var k=ks[i++];
     pre(k).then(function(u){vurl[k]=u}).catch(function(){}).then(function(){setTimeout(nx,10)})}
@@ -1007,7 +1076,7 @@ var swT=null,deckBad=[0,0];
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='15 dec, 09:33',BUILDN=202612150933;
+var BUILD='15 dec, 10:25',BUILDN=202612151025;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
