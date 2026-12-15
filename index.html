@@ -188,11 +188,13 @@ function cdText(){var k=daysLeft();return k==0?'Crăciun fericit!':cdOff(k)?'Să
 function part(h){return h>=6&&h<12?'m':h>=12&&h<18?'d':h>=18&&h<23?'e':'n'}
 function greet(h){var p=part(h);return p=='m'?'Bună dimineața':p=='d'?'Bună ziua':p=='e'?'Bună seara':'Noapte liniștită'}
 function ann(){return $('an').checked&&$('vc').checked} /* fara voce nu are ce intra in emisie: ramane doar muzica, fara pauze mute */
+/* 15 dec: colindele (I) au din nou loc ziua (1 din 16) si seara (2 din 16), cum era pana pe 12 dec, cand sloturile lor de zi si de seara
+   fusesera date pieselor non-Craciun si colindele ramasesera doar noaptea. Piesele non-Craciun raman 4 din 16 in fiecare ceas. */
 var CLOCK={
  mor:['P','N','M','P','N','A~','P','F','P','P~','A','N','P','G','P','N'],
- day:['P','N','G','M','N','A~','G','P','F','P','M','N','G~','P','A','N'],
+ day:['P','N','G','M','N','A~','I','P','F','P','M','N','G~','P','A','N'],
  drv:['P','N','P~','M','N','P','F','A','P','M','A~','N','G','G','A','N'],
- eve:['P','N','A','G~','N','P','A','G','G','P','A','N','P~','P','M','N'],
+ eve:['P','N','A','G~','N','P','A','G','I','P','A','N','P~','I','M','N'],
  nit:['I','N','I~','A','N','I','P','G','P','A','G~','N','G','A','I','N']};
 var DPN={mor:'Morning Show',day:'Daytime',drv:'Drive Time',eve:'Seara',nit:'Program de noapte'};
 var GAP={P:2.5,A:6,G:7,M:6,I:8,F:7,N:3.5};
@@ -1005,7 +1007,7 @@ var swT=null,deckBad=[0,0];
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='15 dec, 07:34',BUILDN=202612150734;
+var BUILD='15 dec, 09:33',BUILDN=202612150933;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
