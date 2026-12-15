@@ -84,7 +84,7 @@ h2{font:600 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:va
 </div>
 <div class="card">
   <h2>Urmează</h2>
-  <ol id="nextl"></ol>
+  <ol id="nextl"><li style="list-style:none;color:var(--mut)">Apasă „Pornește radioul” ca să vezi ce urmează.</li></ol>
 </div>
 <div class="card">
   <h2>Jurnal de emisie</h2>
@@ -464,11 +464,13 @@ function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bi
   var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(CLOCK[dpart()][clk++%16],pend());if(!s)break;q.push(s)}
   if(q.length>80&&qi>40){q.splice(0,30);qi-=30}}
 function resetQ(){cancelXf();q=[];qi=-1;clk=0;fill()}
+/* Caseta „Urmează” nu ramane goala: cu radioul oprit (la deschiderea paginii, dupa oprire) spune ce e de facut. Goala, parea stricata. */
+var NEXT0='<li style="list-style:none;color:var(--mut)">Apasă „Pornește radioul” ca să vezi ce urmează.</li>';
 function showNext(){var h='',n=0,pp=pi,i=qi+1,run=0,j,e,L={ident:'Jingle',jing:'Jingle',bloc:'La microfon',dict:'Dicționarul de decembrie',fact:'Știați că?',spot:'Mesaj de sărbători',link:'La microfon',news:'Buletin de la Polul Nord',horo:'Horoscop de sărbători',sport:'Direct de la masă',ad:'Reclamă',corr:'Corespondentul nostru'};
   for(j=LOG.length-1;j>=0;j--){e=LOG[j][1];if(e=='TĂIETURĂ'||e=='GUST'||e=='EROARE')continue;if(e!='MUZICĂ')break;run++} /* cate piese au trecut la rand: dupa doua, regia pune un jingle */
   var Q=q.slice(i);i=0;var bm=rgBlocT?blocMus():99; /* piese de la ultimul bloc: un bloc din ceas venit prea repede dupa altul e sarit */
   /* daca piesa curenta se termina la ora exacta, lista arata anuntul orei si piesa care va deschide ora (altfel arata o piesa care, dupa anunt, nu mai venea prima) */
-  try{if(running&&cur){var endT=(lastP[cur[0]]||Date.now())+songLen(cur)*1000,hx=hourDue(Math.max(endT,Date.now()));
+  try{if(running&&cur&&qi>=0){var endT=(lastP[cur[0]]||Date.now())+songLen(cur)*1000,hx=hourDue(Math.max(endT,Date.now()));
     if(hx){var hj=hourPick(hx[0])-(qi+1);if(hj>0&&hj<Q.length){Q.unshift(Q.splice(hj,1)[0])}
       h+='<li style="color:#e8b95a">🔔 Ora exactă</li>';n++;run=0}}}catch(x){Q=q.slice(qi+1)}
   while(n<9&&i<Q.length){var CPP=CP();var k=CPP[pp%CPP.length];pp++;
@@ -1076,7 +1078,7 @@ var swT=null,deckBad=[0,0];
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='15 dec, 10:25',BUILDN=202612151025;
+var BUILD='15 dec, 11:06',BUILDN=202612151106;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
@@ -1207,6 +1209,7 @@ async function start(){
   resetQ();if(!q.length){$('st').textContent='Nu e nicio piesă selectată.';return}
   gen++;var g=gen;running=true;skipAll=false;qi=-1;pi=1;failRun=0;waitN=0;stuckIds=[];hDone=Math.max(hDone||0,hourAt(Date.now(),0)); /* max: ora urmatoare, daca tocmai a fost anuntata cu cateva secunde inainte de oprire, ramane anuntata */
   $('go').textContent='⏹ Oprește radioul';$('prev').disabled=false;$('next').disabled=false;$('air').classList.add('on');$('airt').textContent='ON AIR';
+  try{showNext()}catch(e){} /* lista „Urmează” apare imediat, inca din timpul salutului */
   mediaKeys();lock();clearInterval(watchT);watchT=setInterval(watch,5000);if(!tickT)tickT=setInterval(tick,500); /* masuratoarea merge de la inceput, ca o reclama inaintea primei piese sa fie recunoscuta */
   adReset();adCutN=0;prepAd=false;preP=false;preLd=null;uPause=false;deckBad=[0,0];
   try{player.mute();setVol(0);player.loadVideoById(ldArgs(q[0]));preLd=q[0][0]}catch(e){}
@@ -1224,6 +1227,7 @@ function stop(){
   try{if(wake)wake.release()}catch(e){}wake=null;keepAwake(false);
   $('go').textContent='▶ PORNEȘTE RADIOUL';$('prev').disabled=true;$('next').disabled=true;$('air').classList.remove('on');$('airt').textContent='OFF AIR';$('kind').textContent='';$('np').textContent='Oprit';$('art').textContent='';
   try{document.title='Radio Crăciun'}catch(e){} /* fila nu mai arata ultima piesa dupa ce radioul e oprit */
+  try{$('nextl').innerHTML=NEXT0}catch(e){} /* nici lista „Urmează” nu ramane pe coada veche */
   failRun=0;try{tasteInfo()}catch(e){}
 }
 $('go').addEventListener('click',function(){running?stop():start()});
@@ -1270,7 +1274,7 @@ $('tcopy').addEventListener('click',function(){
   var txt=L.length?L.join('\n'):'(nicio tăietură salvată)';
   try{navigator.clipboard.writeText(txt).then(function(){$('tinfo').textContent='Copiat – trimite-mi textul.'},function(){alertFallback(txt)})}catch(e){alertFallback(txt)}
 });
-$('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running){if(busy)skip();else playIndex(0)}else{$('nextl').innerHTML='<li>Apasă „Pornește radioul”.</li>'}});
+$('shuf').addEventListener('click',function(){resetQ();refreshInfo();if(running){if(busy)skip();else playIndex(0)}else{$('nextl').innerHTML=NEXT0}});
 Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(c){c.addEventListener('change',function(){resetQ();refreshInfo();if(running){if(busy)skip();else{qi=-1;playIndex(0)}}})});
 /* internetul a revenit: daca piesa canta sau se incarca, n-o luam de la capat; altfel o reincarcam fara s-o mai trecem o data in jurnal */
 window.addEventListener('online',function(){if(!running||busy||!cur)return;
