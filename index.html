@@ -735,7 +735,7 @@ function playIndex(i){
      bs=1: canta deja (nu ar mai anunta pornirea); alta stare: pregatirea nu s-a terminat (de pilda imediat dupa ora exacta, care schimba piesa urmatoare):
      in amandoua cazurile incarcam piesa obisnuit, pe playerul care a cantat pana acum */
   var rdy=(bs!==1)&&(bs===5||bs===2||prepAd);
-  if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()&&rdy&&!deckBad[1-dk]){
+  if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()&&rdy&&!deckBad[1-dk]&&!IOS){
     try{var old=AP();dk=1-dk;player=PL[dk];deckVis();
       player.unMute();setVol(0);player.playVideo();fadeOutDeck(old,900);prepId=null;instant=true;hold=prepAd;cur.inst=dk; /* prepAd: reclama piesei, oprita la trecerea lina, continua de unde a ramas */
       $('st').textContent='';}catch(e){instant=false;hold=false;cur.inst=-1;dk=1-dk;player=PL[dk];deckVis()}
@@ -1037,7 +1037,7 @@ async function goNext(ovr){
         var pool=HO.filter(function(x){return hh>=x[1]&&hh<=x[2]}).map(function(x){return x[0]});
         if(pool.length){var hr=pickTxt(pool);if(hr)await announce('LA MICROFON',hr,TK[hr],true)}}
     }
-    if(ROTON){if(running&&g===gen&&ann()&&!skipAll){deckProbe();await rotTurn(!!due,g)}}
+    if(ROTON){if(running&&g===gen&&ann()&&!skipAll)await rotTurn(!!due,g)}
     else while(running&&g===gen){
       var CPP=CP();var k0=CPP[pi++%CPP.length],k=k0;if(!skipAll)k=regie(k);
       if(k=='track')break;
@@ -1156,20 +1156,13 @@ function onErr(e,ix){
    pe playerul care canta. Dovada se face fara niciun risc pentru ascultator: trecerea lina il incearca la volum zero, cat piesa veche inca se aude;
    daca porneste, e din nou bun (inainte, o singura intarziere scotea trecerea lina pana la reincarcarea paginii). */
 var swT=null,deckBad=[0,0];
-/* 16 dec: cu vorba dupa fiecare piesa nu mai exista treceri line (cu vocea pornita), deci nici dovada de mai sus. Playerul cu abatere e incercat acum
-   in timpul vorbei: pornit fara sunet pe piesa pregatita; daca canta, e din nou bun si e oprit inapoi la inceputul piesei, gata de pornire.
-   Ascultatorul nu aude nimic: playerul e pe mut si oricum vorbeste cineva. */
-function deckProbe(){try{
-  var d=1-dk,b=PL[d];if(!deckBad[d]||!b||!prepId||!busy)return;
-  var s0=pst(b);if(s0!==5&&s0!==2)return;
-  var id=prepId,t0=Date.now();b.mute();b.playVideo();
-  var iv=setInterval(function(){var s=pst(b);
-    if(s===1){clearInterval(iv);try{b.pauseVideo();b.seekTo(trimOf(id)[0]||0,true)}catch(e){}if(dk!==d&&prepId===id){deckBad[d]=0;try{rgNote('playerul al doilea răspunde din nou')}catch(e){}}}
-    else if(Date.now()-t0>3500||!busy||dk===d){clearInterval(iv);try{if(dk!==d)b.pauseVideo()}catch(e){}}},150)}catch(e){}}
+/* 16 dec, dupa: playerul cu abatere NU mai e incercat fara sunet in timpul vorbei: pe iPhone pornea fara sunet, se socotea bun,
+   apoi nu pornea cu sunet si fiecare piesa de dupa vorba intarzia 4,5 s (jurnalul lui Marian, 15:23 si 15:32). Ramane socotit cu abatere pana la oprire. */
+var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); /* iPhone/iPad (si Chrome pe iPhone): playerul al doilea nu porneste cu sunet din cod */
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='16 dec, 11:30',BUILDN=202612161130;
+var BUILD='16 dec, 17:15',BUILDN=202612161715;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
