@@ -415,6 +415,7 @@ function pickSong(c,pd){
   /* piesele cu nivel se adauga la categoria slotului, nu o inlocuiesc: daca acea categorie e debifata, alegem din tot ce e bifat
      (altfel, cu o singura categorie bifata, sloturile celorlalte se umpleau doar din cele cateva piese cu nivel, care se repetau una dupa alta) */
   var pool=own?all.filter(function(s){return s[3][0]===c||(cm&&TIER[s[0]])}):all;
+  if(c!=='N'&&nAllow()<4){var pN=pool.filter(function(s){return s[3][0]!=='N'});if(pN.length)pool=pN} /* 16 dec: cat timp piesele non-Craciun ies treptat, ele intra doar pe locurile lor */
   if(pool.length<2)pool=all;
   pool=shuffle(pool);   // la scor egal (toate piesele nedifuzate de zile intregi au acelasi scor) decide intamplarea, nu locul din catalog: altfel piesele adaugate mai tarziu, de la coada, ajungeau rar pe post
   var g=GAP[c]||5;
@@ -439,11 +440,14 @@ function pickSong(c,pd){
     if(prea){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE}
   }
   /* 16 dec, post mai vesel: dimineata (6-10) nicio piesa lenta; ziua si dupa-amiaza cel mult una la 14 piese (cam o ora). Seara si noaptea ca pana acum */
-  (function(){var dp=dpart();if(dp!=='mor'&&dp!=='day'&&dp!=='drv')return;
+  var noSlow=(function(){var dp=dpart();if(dp!=='mor'&&dp!=='day'&&dp!=='drv')return false;
     var lent=0,j;for(j=Math.max(0,q.length-13);j<q.length;j++){if(q[j]&&(q[j][5]||2)===1)lent++}
-    if(dp==='mor'||lent>=1){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE}})();
+    return dp==='mor'||lent>=1})();
+  if(noSlow){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE;
+    else if(c!=='M'&&!pickSong.inM){pickSong.inM=1;try{var alt=pickSong('M'+mod,pd)}finally{pickSong.inM=0}if(alt&&(alt[5]||2)>1)return alt}} /* 16 dec: in categoria locului sunt doar lente (colinde, clasice): ziua ia o piesa moderna ritmata */
   if(!ok.length){            // categorie epuizata: ia cea mai veche, fara exceptii
     scored.sort(function(a,b){return b[0]-a[0]});
+    if(noSlow){var sv=scored.filter(function(x){return (x[1][5]||2)>1&&x[0]>-30});if(sv.length)return sv[0][1]} /* dar nu o piesa deja in coada sau abia difuzata: atunci repetarea ar fi mai rea decat o lenta */ /* 16 dec: si aici, ziua, nu o lenta in plus (cu doar piese de Craciun, categoriile se epuizeaza mai des) */
     return scored[0][1];
   }
   if(mod==='~'){            // metoda aleatoare, doar printre cele eligibile, cu preferinta de energie
@@ -462,11 +466,19 @@ var lastDP=null;
 function pend(){var o={id:{},ar:{},ti:{},e:[]};for(var i=Math.max(0,qi);i<q.length;i++){if(q[i]){o.id[q[i][0]]=1;aKeys(q[i]).forEach(function(a){o.ar[a]=1});o.ti[TKEY[q[i][0]]]=1}}
   for(var j=Math.max(0,q.length-2);j<q.length;j++){if(q[j])o.e.push(q[j][5]||2)}
   return o}
+/* 16 dec, cererea lui Marian: piesele non-Craciun ies treptat. Din cele 4 locuri N la 16 piese raman: 17 dec 3, 18-19 dec 2, 20 dec 1;
+   din 21 dec pana pe 6 ian niciunul (doar Craciun si Anul Nou). Locul scos e luat, pe rand, de hituri, piese moderne, clasice. */
+function nAllow(d){d=d||new Date();var m=d.getMonth(),z=d.getDate();
+  if((m===11&&z>=21)||(m===0&&z<=6))return 0;if(m===11){if(z>=20)return 1;if(z>=18)return 2;if(z>=17)return 3}return 4}
+var NREP=['P','M','A','G'],nrep=0;
+function slotCat(dp,i){var C=CLOCK[dp],c=C[i%16];if(c!=='N')return c;
+  var k=0;for(var j=0;j<i%16;j++)if(C[j]==='N')k++; /* al catelea loc N din ceas */
+  return k<nAllow()?c:NREP[nrep++%NREP.length]}
 function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bifată. Bifează cel puțin una ca să pornească muzica.'}catch(e){}return}
   var dp=dpart();
   if(lastDP&&lastDP!==dp&&q.length>qi+1){q.length=qi+1}
   lastDP=dp;
-  var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(CLOCK[dpart()][clk++%16],pend());if(!s)break;q.push(s)}
+  var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(slotCat(dpart(),clk++),pend());if(!s)break;q.push(s)}
   if(q.length>80&&qi>40){q.splice(0,30);qi-=30}}
 function resetQ(){cancelXf();q=[];qi=-1;clk=0;fill()}
 /* Caseta „Urmează” nu ramane goala: cu radioul oprit (la deschiderea paginii, dupa oprire) spune ce e de facut. Goala, parea stricata. */
@@ -1162,7 +1174,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='16 dec, 17:15',BUILDN=202612161715;
+var BUILD='16 dec, 20:00',BUILDN=202612162000;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
