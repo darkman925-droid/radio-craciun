@@ -402,7 +402,7 @@ function active(){
   return SONGS.filter(function(s){return on[s[3][0]]&&!BAN[s[0]]&&!(DEAD[s[0]]>dc)&&(ro||s[3].indexOf('r')<0)});
 }
 /* curba de energie pe momente ale zilei: pondere 1 lent, 2 mediu, 3 rapid (peste 0 = favorizat) */
-var ENW={mor:{1:-.15,2:.03,3:.05},day:{1:-.15,2:.08,3:0},drv:{1:-.2,2:0,3:.1},eve:{1:0,2:.08,3:-.1},nit:{1:.35,2:.08,3:-.35}};
+var ENW={mor:{1:-.4,2:.05,3:.15},day:{1:-.3,2:.05,3:.1},drv:{1:-.3,2:0,3:.15},eve:{1:0,2:.08,3:-.1},nit:{1:.35,2:.08,3:-.35}};
 function enW(s){var w=ENW[dpart()];return 1+((w&&w[s[5]||2])||0)}
 var TIER={"7Ux2h2H313U":1,"E8gmARGvPlI":1,"X2LcVwRfH-w":1,"44bL90HP0Ys":1,"bXlk2q_kt3I":1,"yJ_m0lQ_k1c":1,"1qYz7rfgLWE":1,"NT8pIpzDX0g":1,"NJ6kJ7GWtv0":1,"asJ10KUdcZk":1,"2TA3IKH8Y5c":1,"AN_R4pR1hck":2,"UwY0VjJUzXQ":2,"v5ryZdpEHqM":2,"B6WnnZRSKYs":2,"uSjq7x67kzM":2,"RH-xd5bPKTA":2,"N8NcQzMQN_U":2,"94Ye-3C1FC8":2,"H-j57M4JSQ4":2,"oGoFhyVtQfE":2,"QJ5DOWPGxwg":2,"7Rv3wfwIVBc":2,"8JhBG5UyYP8":2,"0J7B0LAITtc":2,"ALoPRQFHaM4":2,"3XunIOEajvo":2,"ZWBZFnrILUA":2,"uA4STm4hx7Q":2,"sc0sSu6pwU4":2,"Mk_GmhD053E":2,"hLf0-lro8X8":2,"eXj6Z8jmxFI":2,"EihSq8oxMgM":2,"cmm1gt_2SkQ":2,"8ruKEf_R00o":2,"9UeGgZVQXhc":3,"n4oP0DhTpyQ":3,"E_hcT51Fo-8":3,"4EvZOXEoJ84":3,"XZTzai1H9DM":3,"YcEyf7z16X4":3,"BvUPVzhlax8":3,"GMAxyfK-8ZE":3,"j9jbdgZidu8":3,"FhzNmEQg0EI":3,"YfF10ow4YEo":3,"qlWp9B7hr3A":3,"z1rYmzQ8C9Q":3,"sXIQK8lcOOc":3,"i1LETTN5n9I":3,"tuTWA6SBupY":3,"cB66Xn7yvec":3,"4kH0VI8er_w":3,"RpRytoPz7mE":3,"cGlrJTH34IU":3,"cZTcQLj8BBA":3,"QbNFVSRET2c":3,"BiJ6I58hSy0":3,"xrxvHpKI9-0":3,"SRTNVzeiqUk":3,"ZYE7UJSA7k0":3,"mQZ2F9kM-ZE":3,"amk7AiEI43I":3};var NOI={"esa99b4z39A":1,"Emz2ciGhsXM":1,"jkl01OOQi8Q":1,"EJZ42cfSjwI":1,"GGcPhiigIN4":1,"oMCG-fL-uCM":1,"fNv1s5s0_6w":1,"uTOfj15ZWfU":1,"k7Z63VbCwls":1,"8tiw3ueH3EI":1,"lHm3AP0hCcg":1,"WBXncmnxmAg":1,"QKiCGSieghA":1,"rKEDGApO8D8":1,"p7BuzW42l-8":1,"0_AlWZFb6wc":1,"kfEF72232yk":1,"uczZavDvVlU":1,"HWfZfgBkPuE":1,"4IHZ6AqE-20":1,"-KDAJ7jhf8g":1,"WUHGwST0Oj4":1,"-68Y711xMGY":1,"OWl9p3oFKgg":1,"9XvXF1LrWgA":1,"ZBOoVj6IW3s":1,"M1IDhsKeAPs":1};   /* piesele bifate pe 15 dec (hip hop): au intaietate pana sunt difuzate; memoria de difuzari tine 48 h, deci revin in fata cam o data la doua zile */
 var TG={1:5,2:8,3:12},TW={1:1.7,2:1.3,3:1.1},TRW={1:3.5,2:2.2,3:1.5},TREST=24;
@@ -438,6 +438,10 @@ function pickSong(c,pd){
     var prea=(dpe==='nit')?false:(dpe==='eve'?(e1===1&&e2===1):(e1===1));
     if(prea){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE}
   }
+  /* 16 dec, post mai vesel: dimineata (6-10) nicio piesa lenta; ziua si dupa-amiaza cel mult una la 14 piese (cam o ora). Seara si noaptea ca pana acum */
+  (function(){var dp=dpart();if(dp!=='mor'&&dp!=='day'&&dp!=='drv')return;
+    var lent=0,j;for(j=Math.max(0,q.length-13);j<q.length;j++){if(q[j]&&(q[j][5]||2)===1)lent++}
+    if(dp==='mor'||lent>=1){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE}})();
   if(!ok.length){            // categorie epuizata: ia cea mai veche, fara exceptii
     scored.sort(function(a,b){return b[0]-a[0]});
     return scored[0][1];
@@ -900,15 +904,15 @@ async function turnA(dupa,g0){
   var h=new Date().getHours(),n0=LOG.length;
   if(!dupa){
     var DL=dayList().filter(function(t){return dayOf(t,false)});
-    if(DL.length&&Math.random()<.3){var dt=pickTxt(DL);if(dt)await announce('RADIO CRĂCIUN',dt,TK[dt])}
-    else if(Math.random()<.15){var qp=QP[part(h)]||[],qt=qp.length?pickTxt(qp):null;if(qt)await announce('RADIO CRĂCIUN',qt,TK[qt])}}
+    if(DL.length&&Math.random()<.2){var dt=pickTxt(DL);if(dt)await announce('RADIO CRĂCIUN',dt,TK[dt])}
+    else if(Math.random()<.08){var qp=QP[part(h)]||[],qt=qp.length?pickTxt(qp):null;if(qt)await announce('RADIO CRĂCIUN',qt,TK[qt])}}
   if(!running||skipAll||g0!==gen)return;
   await linkBreak(dupa,LOG.length>n0)} /* dupa un gand sau mesajul zilei pauza nu mai e scurta: fara „Mergem înainte, fără pauză lungă” */
 async function turnM(){
   var h=new Date().getHours(),t;
   var DL=dayList().filter(function(x){return dayOf(x,true)});
   if(DL.length&&Math.random()<.3){t=pickTxt(DL);if(t){await announce('RADIO CRĂCIUN',t,TK[t]);return}}
-  if(Math.random()<.45){t=pickTxt(spM());if(t){await announce('MESAJ DE SĂRBĂTORI',t,TK[t]);return}}
+  if(Math.random()<.25){t=pickTxt(spM()); /* mai des jingle-urile scurte si haioase */if(t){await announce('MESAJ DE SĂRBĂTORI',t,TK[t]);return}}
   var JL=(JGN.length&&Math.random()<.1)?JGN:JG.concat(JGP[part(h)]||[]);t=pickTxt(JL);if(t)await announce('JINGLE',t,TK[t])}
 async function turnL(){
   var cyc=nightMode()?['news','dict']:['news','ad','dict'],k=cyc[rotL++%cyc.length],t; /* noaptea fara reclame, ca pana acum */
@@ -928,7 +932,7 @@ async function linkBreak(dupa,lung){ /* dupa = in aceeasi pauza s-a mai spus cev
   if(!pv||!nx)return;
   var kp=songKey(pv),kn=songKey(nx);
   var oi=pickIdx(LO),ii=pickIdx(LI);
-  var sh=Math.random(),shape=sh<.09?'solo':sh<.50?'full':sh<.70?'both':sh<.87?'fwd':'back';
+  var sh=Math.random(),shape=sh<.12?'solo':sh<.17?'full':sh<.32?'both':sh<.66?'fwd':'back'; /* 16 dec: vorba mai scurta; de obicei doar ce am ascultat sau doar ce urmeaza */
   var keys=[],txt='';
   if(shape==='solo'&&LS.length){
     var lt=pickTxt(LS);
@@ -1165,7 +1169,7 @@ function deckProbe(){try{
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='16 dec, 08:30',BUILDN=202612160830;
+var BUILD='16 dec, 11:30',BUILDN=202612161130;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
