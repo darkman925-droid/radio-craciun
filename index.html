@@ -339,7 +339,7 @@ function regie(k){
   }catch(e){}
   return k}
 /* fara efecte: urmeaza direct o piesa (nici jingle, nici bloc, nici ora exacta)? Doar atunci se face trecerea lina. */
-function rgPlain(rem){try{if(!ann())return true;if(ROTON)return false; /* o voce dupa fiecare piesa: fara trecere lina */ /* fara voce nu intra nimic intre piese: fiecare schimbare e trecere lina (inainte, jumatate din ele erau taieturi seci) */
+function rgPlain(rem){try{if(!ann())return true;if(ROTON&&offSeason())return rotWho()!=='A'&&!hourDue(Date.now()+(rem||0)*1000); /* dupa 6 ian: vorbeste doar Andrada, o data la trei piese; intre celelalte, trecere lina */if(ROTON)return false; /* o voce dupa fiecare piesa: fara trecere lina */ /* fara voce nu intra nimic intre piese: fiecare schimbare e trecere lina (inainte, jumatate din ele erau taieturi seci) */
   if(hourDue(Date.now()+(rem||0)*1000))return false; /* la capatul piesei se anunta ora */
   if(rgJing())return false; /* dupa doua piese vine un jingle, oricare ar fi rubrica */
   var CPP=CP(),k=CPP[pi%CPP.length],st=rgStats(),L=st.L;
@@ -462,22 +462,30 @@ function pickSong(c,pd){
   var i=Math.floor(Math.pow(Math.random(),1.7)*k);   // inclina spre cea mai veche
   return ok[i][1];
 }
-var lastDP=null;
+var lastDP=null,lastOS=null;
 function pend(){var o={id:{},ar:{},ti:{},e:[]};for(var i=Math.max(0,qi);i<q.length;i++){if(q[i]){o.id[q[i][0]]=1;aKeys(q[i]).forEach(function(a){o.ar[a]=1});o.ti[TKEY[q[i][0]]]=1}}
   for(var j=Math.max(0,q.length-2);j<q.length;j++){if(q[j])o.e.push(q[j][5]||2)}
   return o}
 /* 16 dec, cererea lui Marian: piesele non-Craciun ies treptat. Din cele 4 locuri N la 16 piese raman: 17 dec 3, 18-19 dec 2, 20 dec 1;
    din 21 dec pana pe 6 ian niciunul (doar Craciun si Anul Nou). Locul scos e luat, pe rand, de hituri, piese moderne, clasice. */
+/* 17 dec, Marian: dupa 6 ianuarie nu mai e normal sa se auda Craciun. Din 7 ianuarie (pana la postul nou): doar piesele non-Craciun,
+   ora exacta scurta, iar la randul Andradei doar ce am ascultat / ce urmeaza. Fara jingle-uri, mesaje, reclame si numele postului. */
+function offSeason(d){d=d||new Date();var m=d.getMonth(),z=d.getDate();return (m===0&&z>6)||(m>=1&&m<=10)}
+function pickNoX(L){var ix=[];for(var i=0;i<L.length;i++)if(L[i].indexOf('Crăciun')<0)ix.push(i);return ix[Math.floor(Math.random()*ix.length)]} /* fara „La Radio Crăciun, ai ascultat” si „Pe Radio Crăciun urmează” */
+async function offTalk(){var pv=q[qi],nx=q[qi+1];if(!pv||!nx)return;var kp=songKey(pv),kn=songKey(nx),keys=[],txt='';
+  if(kp&&(Math.random()<.5||!kn)){var oi=pickNoX(LO);txt=LO[oi]+' '+pv[1]+', cu '+pv[2]+'.';keys=[LOK[oi],kp]}
+  else if(kn){var ii=pickNoX(LI);txt=LI[ii]+' '+nx[1]+', cu '+nx[2]+'.';keys=[LIK[ii],kn]}
+  if(keys.length)await announce('LA MICROFON',txt,keys,true)}
 function nAllow(d){d=d||new Date();var m=d.getMonth(),z=d.getDate();
   if((m===11&&z>=21)||(m===0&&z<=6))return 0;if(m===11){if(z>=20)return 1;if(z>=18)return 2;if(z>=17)return 3}return 4}
 var NREP=['P','M','A','G'],nrep=0;
-function slotCat(dp,i){var C=CLOCK[dp],c=C[i%16];if(c!=='N')return c;
+function slotCat(dp,i){if(offSeason())return 'N';var C=CLOCK[dp],c=C[i%16];if(c!=='N')return c;
   var k=0;for(var j=0;j<i%16;j++)if(C[j]==='N')k++; /* al catelea loc N din ceas */
   return k<nAllow()?c:NREP[nrep++%NREP.length]}
 function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bifată. Bifează cel puțin una ca să pornească muzica.'}catch(e){}return}
   var dp=dpart();
-  if(lastDP&&lastDP!==dp&&q.length>qi+1){q.length=qi+1}
-  lastDP=dp;
+  var os=offSeason();if(lastDP&&(lastDP!==dp||lastOS!==os)&&q.length>qi+1){q.length=qi+1} /* si la 7 ianuarie: coada cu piese de Craciun pregatita inainte se arunca */
+  lastDP=dp;lastOS=os;
   var n=0;while(q.length<qi+8&&n++<40){var s=pickSong(slotCat(dpart(),clk++),pend());if(!s)break;q.push(s)}
   if(q.length>80&&qi>40){q.splice(0,30);qi-=30}}
 function resetQ(){cancelXf();q=[];qi=-1;clk=0;fill()}
@@ -490,7 +498,7 @@ function showNext(){var h='',n=0,pp=pi,i=qi+1,run=0,j,e,L={ident:'Jingle',jing:'
   try{if(running&&cur&&qi>=0){var endT=(lastP[cur[0]]||Date.now())+songLen(cur)*1000,hx=hourDue(Math.max(endT,Date.now()));
     if(hx){var hj=hourPick(hx[0])-(qi+1);if(hj>0&&hj<Q.length){Q.unshift(Q.splice(hj,1)[0])}
       h+='<li style="color:#e8b95a">🔔 Ora exactă</li>';n++;run=0}}}catch(x){Q=q.slice(qi+1)}
-  if(ROTON){var rk=0,vl=function(){h+='<li style="color:#e8b95a">🔔 '+ROTN[rotWho(rk)]+'</li>';n++;rk++};
+  if(ROTON){var rk=0,vl=function(){if(offSeason()&&rotWho(rk)!=='A'){rk++;return}h+='<li style="color:#e8b95a">🔔 '+ROTN[rotWho(rk)]+'</li>';n++;rk++}; /* dupa 6 ian vorbeste doar Andrada */
     /* ordinea reala: piesa de acum, [ora exacta], vocea de la rand, piesa, vocea urmatoare... Dupa ora exacta vorbeste doar Andrada;
        daca era randul altcuiva, el intra dupa piesa urmatoare */
     if(running&&cur&&qi>=0&&ann()){if(!h||rotWho()==='A')vl()}
@@ -713,7 +721,8 @@ function xfade(){
 function finishXf(){
   try{AP().stopVideo()}catch(e){}
   dk=1-dk;player=PL[dk];deckVis();xf=false;prepId=null;
-  var CPP=CP(),k0=CPP[pi++%CPP.length];if(k0!=='track'&&ann()){var kr=null;try{kr=regie(k0)}catch(e){} /* rubrica sarita (reclama sau buletin amanat) isi lasa nota la regie */
+  if(ROTON&&offSeason()&&ann())rotI++; /* trecerea lina tine locul pauzei lui Mira sau Livox */
+  var CPP=CP(),k0=CPP[pi++%CPP.length];if(k0!=='track'&&ann()&&!ROTON){var kr=null;try{kr=regie(k0)}catch(e){} /* rubrica sarita (reclama sau buletin amanat) isi lasa nota la regie */
     if(kr==='skip'&&CPP[pi%CPP.length]==='track')pi++} /* blocul sarit (abia fusese unul) nu tine locul piesei: se consuma si piesa de dupa el, ca pe drumul fara trecere lina (inainte ceasul de rubrici ramanea cu o piesa in urma) */
   qi=qi+1;fill();
   if(!q[qi]){return}
@@ -936,6 +945,7 @@ async function turnL(){
   else{t=pickTxt(DICT);if(t)await announce('DICȚIONARUL DE DECEMBRIE',t,TK[t])}}
 async function rotTurn(dupa,g0){
   var w=rotWho();
+  if(offSeason()){rotI++;if(w==='A'&&!dupa)await offTalk();return}
   if(dupa&&w!=='A'){try{rgNote('ora exactă: '+ROTN[w]+' intră după piesa următoare')}catch(e){}return} /* ora a fost a Andradei; randul celorlalti asteapta o piesa */
   rotI++;
   if(w==='A')await turnA(dupa,g0);else if(w==='M')await turnM();else await turnL()}
@@ -1037,7 +1047,7 @@ async function goNext(ovr){
     if(ovr){try{setVol(userVol()*.18)}catch(e){}}
     var d=new Date(),due=hourDue(d.getTime());
     if(due){hDone=due[0];
-      var early=due[1],hh=new Date(due[0]).getHours(),hm=early?0:d.getMinutes(),full=(hh==8||hh==12||hh==18),
+      var early=due[1],hh=new Date(due[0]).getHours(),hm=early?0:d.getMinutes(),full=(hh==8||hh==12||hh==18)&&!offSeason(),
           tm=early?'':(hm<1?' fix':' și '+hm+(hm==1?' minut':' minute')), /* anuntata inainte de ora fixa: fara „fix" si fara minute */
           hk=full?['g'+part(hh),'h'+hh]:['h'+hh];
       if(!early)hk.push(hm<1?'fix':'m'+hm);
@@ -1174,7 +1184,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='16 dec, 20:00',BUILDN=202612162000;
+var BUILD='17 dec, 08:30',BUILDN=202612170830;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
@@ -1313,7 +1323,7 @@ async function start(){
   try{player.mute();setVol(0);player.loadVideoById(ldArgs(q[0]));preLd=q[0][0]}catch(e){}
   busy=true;
   try{
-    if(ann()){var d=new Date();await announce('RADIO CRĂCIUN',greet(d.getHours())+'! Bine ai venit la Radio Crăciun. '+cdText(),['g'+part(d.getHours()),'wel'].concat(cdKeys()))}
+    if(ann()){var d=new Date();if(offSeason())await announce('RADIO',greet(d.getHours())+'!',['g'+part(d.getHours())]);else await announce('RADIO CRĂCIUN',greet(d.getHours())+'! Bine ai venit la Radio Crăciun. '+cdText(),['g'+part(d.getHours()),'wel'].concat(cdKeys()))}
   }catch(e){}
   await holdWait();
   if(g!==gen)return;busy=false;
