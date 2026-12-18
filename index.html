@@ -432,7 +432,8 @@ function pickSong(c,pd){
     var hrs=(now-(lastP[s[0]]||0))/36e5,ah=(now-aLast(s))/36e5;
     var ti=TIER[s[0]],gs=Math.max(ti?TG[ti]:g,RH),gp=ti?TG[ti]:Math.max(g,TREST); /* 17 dec: nici hiturile nu revin sub pauza minima RH (cu ~320 de piese de Craciun, ~10 ore) */   // nivel de rotatie (Power/Heavy/Medium), dupa Magic FM: perioada tinta de revenire
     var sc=Math.min(hrs,72)/gp;if(ti&&sc>0)sc*=TW[ti];if(FAV[s[0]]&&sc>0)sc*=1.4;   // favorite: ajung mai des, dar pastreaza separarile
-    if(NOI[s[0]]&&!lastP[s[0]]&&sc>0)sc*=1.02;   // piesa adaugata de curand si inca nedifuzata pe acest dispozitiv: prima la rand in grupa ei (nu sare peste curba de energie, nici peste separari)
+    if(NOI[s[0]]&&!lastP[s[0]]&&sc>0)sc*=1.02;
+    if(sc>0&&lastP[s[0]]&&hrs>17&&hrs<31)sc-=100; /* 18 dec, Marian: muzica tot se repeta. Catalogul (~320) trece in ~19 ore, deci piesele reveneau zilnic cam la aceeasi ora: a doua zi la birou, jumatate erau cele de ieri de la birou. Piesa difuzata acum 17-31 de ore (aceeasi parte a zilei, ieri) nu intra; daca toata categoria locului e asa, locul se ia din alta categorie (pickSong Z) */   // piesa adaugata de curand si inca nedifuzata pe acest dispozitiv: prima la rand in grupa ei (nu sare peste curba de energie, nici peste separari)
     if(ah<0.75)sc-=40;       // separare de artist, 45 min
     if(hrs<gs)sc-=4;          // sub pauza minima a categoriei
     if(pd){if(pd.id[s[0]])sc-=100; if(aKeys(s).some(function(a){return pd.ar[a]}))sc-=40; if(pd.ti[TKEY[s[0]]])sc-=50;}  // deja in coada, inca nedifuzat
@@ -488,8 +489,10 @@ async function offTalk(){var pv=q[qi],nx=q[qi+1];if(!pv||!nx)return;var kp=songK
   if(keys.length)await announce('LA MICROFON',txt,keys,true)}
 function nAllow(d){d=d||new Date();var m=d.getMonth(),z=d.getDate();
   if((m===11&&z>=21)||(m===0&&z<=6))return 0;if(m===11){if(z>=20)return 1;if(z>=18)return 2;if(z>=17)return 3}return 4}
-var NREP=['P','M','A','G'],nrep=0;
-function slotCat(dp,i){if(offSeason())return 'N';var C=CLOCK[dp],c=C[i%16];if(c!=='N')return c;
+var NREP=['M','A','G','F'],nrep=0,PREP=['M','A','G'],prep=0; /* 18 dec: locurile eliberate de piesele non-Craciun nu mai merg la hituri */
+function slotCat(dp,i){if(offSeason())return 'N';var C=CLOCK[dp],c=C[i%16];
+  if(c[0]==='P'&&nAllow()<4){var kp=0;for(var jp=0;jp<i%16;jp++)if(C[jp][0]==='P')kp++;if(kp%2===1)return PREP[prep++%PREP.length]+c.slice(1)} /* 18 dec: cu doar piese de Craciun (~60 de hituri din ~320), un loc de hit din doua trece la clasice, moderne sau piese de anul trecut; altfel hiturile se auzeau in fiecare zi la birou */
+  if(c!=='N')return c;
   var k=0;for(var j=0;j<i%16;j++)if(C[j]==='N')k++; /* al catelea loc N din ceas */
   return k<nAllow()?c:NREP[nrep++%NREP.length]}
 function fill(){if(!active().length){try{$('st').textContent='Nicio categorie bifată. Bifează cel puțin una ca să pornească muzica.'}catch(e){}return}
@@ -952,7 +955,7 @@ async function turnL(){
     if(k=='news'&&(c['BULETIN DE LA POLUL NORD']||0)>=Lm.news){rgNote('buletin amânat: deja '+c['BULETIN DE LA POLUL NORD']+' în ultima oră');k=(cyc.indexOf('ad')>=0&&(c['RECLAMĂ']||0)<Lm.ad)?'ad':'dict'}}catch(e){}
   if(k=='ad'){t=pickTxt(AD);if(t)await announce('RECLAMĂ',t,TK[t])}
   else if(k=='news'){t=pickTxt(NW);if(t)await announce('BULETIN DE LA POLUL NORD',t,TK[t])}
-  else{if(Date.now()-lastDict<75*60e3){try{rgNote('dicționar amânat: unul în ultima oră și un sfert; Andrada spune piesa')}catch(e){}await offTalk();return} /* 18 dec: dictionarul (21 de definitii) se auzea de ~67 de ori pe zi; acum cel mult unul la 75 de minute, iar locul il ia Andrada cu titlurile, care nu se repeta */
+  else{if(Date.now()-lastDict<75*60e3){try{rgNote('dicționar amânat: unul în ultima oră și un sfert; Andrada spune piesa')}catch(e){}var e1=LOG[LOG.length-1];await offTalk();if(LOG[LOG.length-1]===e1)await turnM();return} /* piesa fara titlu inregistrat (Eazy-E): atunci Mira, ca sa nu ramana trecere seaca */ /* 18 dec: dictionarul (21 de definitii) se auzea de ~67 de ori pe zi; acum cel mult unul la 75 de minute, iar locul il ia Andrada cu titlurile, care nu se repeta */
     t=pickTxt(DICT);if(t){lastDict=Date.now();await announce('DICȚIONARUL DE DECEMBRIE',t,TK[t])}}}
 var lastDict=0;
 async function rotTurn(dupa,g0){
@@ -960,7 +963,8 @@ async function rotTurn(dupa,g0){
   if(offSeason()){rotI++;if(w==='A'&&!dupa)await offTalk();return}
   if(dupa&&w!=='A'){try{rgNote('ora exactă: '+ROTN[w]+' intră după piesa următoare')}catch(e){}return} /* ora a fost a Andradei; randul celorlalti asteapta o piesa */
   rotI++;
-  if(w==='A')await turnA(dupa,g0);else if(w==='M')await turnM();else await turnL()}
+  if(w==='A'){var eA=LOG[LOG.length-1];await turnA(dupa,g0);if(!dupa&&LOG[LOG.length-1]===eA)await turnM()} /* 18 dec: Andrada n-a avut ce spune (piesa fara titlu inregistrat, Eazy-E): intra Mira, nu trecere seaca */
+  else if(w==='M')await turnM();else await turnL()}
 async function linkBreak(dupa,lung){ /* dupa = in aceeasi pauza s-a mai spus ceva inainte (ora exacta) */
   var pv=q[qi],nx=q[qi+1];
   if(!pv||!nx)return;
@@ -1196,7 +1200,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='18 dec, 08:00',BUILDN=202612180800;
+var BUILD='18 dec, 15:00',BUILDN=202612181500;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
