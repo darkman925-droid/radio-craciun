@@ -454,7 +454,8 @@ function pickSong(c,pd){
     var lent=0,j,acc=0;for(j=q.length-1;j>=0&&(q.length-j<=13||acc<3600)&&q.length-j<=22;j--){if(q[j]){acc+=songLen(q[j]);if((q[j][5]||2)===1)lent++}} /* 17 dec: fereastra = ultima ora de muzica (cel putin 13 piese): fara vorba, 13 piese erau doar ~45 min */
     return dp==='mor'||lent>=1})();
   if(noSlow){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE;
-    else if(c!=='M'&&!pickSong.inM){pickSong.inM=1;try{var alt=pickSong('M'+mod,pd)}finally{pickSong.inM=0}if(alt&&(alt[5]||2)>1)return alt}} /* 16 dec: in categoria locului sunt doar lente (colinde, clasice): ziua ia o piesa moderna ritmata */
+    else if(c!=='M'&&!pickSong.inM){pickSong.inM=1;try{var alt=pickSong('M'+mod,pd)}finally{pickSong.inM=0}if(alt&&(alt[5]||2)>1)return alt}
+    if(ok.length&&nAllow()===0){var rx=scored.filter(function(x){return (x[1][5]||2)>1&&x[2]>17&&x[2]<31&&x[0]+100>0}).sort(function(a,b){return b[0]-a[0]});if(rx.length)return rx[0][1]}} /* 18 dec, alegerea lui Marian (varianta A, de luni 21 dec): in zilele numai cu Craciun, ziua, piesele ritmate ale locului pot fi toate „de ieri la aceeasi ora”: atunci una dintre ele (cu toate celelalte separari respectate) e mai buna decat o lenta */ /* 16 dec: in categoria locului sunt doar lente (colinde, clasice): ziua ia o piesa moderna ritmata */
   if(!ok.length&&!pickSong.inAll){pickSong.inAll=1;try{var alt2=pickSong('Z'+mod,pd)}finally{pickSong.inAll=0}if(alt2)return alt2} /* 17 dec: categoria locului s-a epuizat (toate difuzate de curand): alege din toate categoriile, nu repeta tot aceleasi hituri */
   if(!ok.length){            // categorie epuizata: ia cea mai veche, fara exceptii
     scored.sort(function(a,b){return b[0]-a[0]});
@@ -1202,7 +1203,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='18 dec, 15:11',BUILDN=202612181504;
+var BUILD='18 dec, 15:29',BUILDN=202612181505;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
