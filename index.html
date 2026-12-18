@@ -667,9 +667,11 @@ async function sayKeys(keys,txt,g0){
 function cdKeys(){var k=daysLeft();return k==0?['d0']:cdOff(k)?['dfar']:['mai','n'+k,'pana']}
 function keysFor(txt,kd){var K=TK[txt];if(!K)return null;return K.map(function(x){return x=='N'?'n'+kd:x})}
 var MUS={"ad0":1,"ad1":1,"ad4":1,"ad5":1,"ad6":1,"adn0":1,"gd0":1,"gd1":1,"gd2":1,"gd3":1,"gd5":1,"gd6":1,"gd7":1,"gd8":1,"gd9":1,"ge1":1,"ge3":1,"ge4":1,"ge5":1,"ge6":1,"ge7":1,"ge8":1,"ge9":1,"gm0":1,"gm2":1,"gm3":1,"gm4":1,"gm5":1,"gm6":1,"gm7":1,"gm8":1,"gn0":1,"gn1":1,"gn2":1,"gn3":1,"gn4":1,"gn5":1,"gn6":1,"gn7":1,"gn8":1,"gn9":1,"j10":1,"j13":1,"j18":1,"j2":1,"j29":1,"j31":1,"jf0":1,"jf1":1,"jf10":1,"jf11":1,"jf12":1,"jf13":1,"jf15":1,"jf16":1,"jf18":1,"jf19":1,"jf2":1,"jf20":1,"jf21":1,"jf23":1,"jf3":1,"jf4":1,"jf5":1,"jf6":1,"jf7":1,"jf9":1,"jn0":1,"jn1":1,"jn10":1,"jn11":1,"jn12":1,"jn13":1,"jn14":1,"jn15":1,"jn16":1,"jn17":1,"jn18":1,"jn19":1,"jn2":1,"jn3":1,"jn4":1,"jn5":1,"jn6":1,"jn7":1,"jn8":1,"jn9":1,"qn1":1,"wd0":1,"wd1":1,"wd2":1,"wd3":1,"wd4":1,"wd5":1,"we0":1,"we1":1,"wm0":1,"wm1":1,"wm2":1,"ad26":1,"ad27":1,"ad28":1,"ad29":1,"ad30":1,"ad31":1,"ad32":1,"dc14":1,"dc15":1,"dc16":1,"dc17":1,"dc18":1,"dc19":1,"dc20":1};
+var annEnd=0; /* 18 dec: pauza de 750 ms de dupa o interventie se face doar daca urmeaza alta interventie; piesa porneste imediat dupa vorba */
 async function announce(kind,txt,keys,nb){
   if(skipAll)return;
   var g0=gen;
+  var aw=750-(Date.now()-annEnd);if(annEnd&&aw>0){await sleep(aw);if(skipAll||g0!==gen||!running)return}
   skipV=false;logAdd(kind,txt);$('kind').textContent=kind;$('np').textContent=kind;$('art').textContent=txt;$('st').textContent='';$('bar').style.width='0';$('t1').textContent='';$('t2').textContent='';
   carOn(); /* semnalul pentru Bluetooth porneste inainte de incarcarea clipurilor: asteptarea lui se suprapune cu incarcarea (16 dec) */
   if(keys&&keys.length){try{await Promise.race([Promise.all(keys.map(function(k){return pre(k).then(function(u){vurl[k]=u})})),sleep(4000)])}catch(e){}}
@@ -678,7 +680,7 @@ async function announce(kind,txt,keys,nb){
   if(!running||g0!==gen||skipAll)return;
   await carWait((keys&&keys.length&&MUS[keys[0]])?CARBED:CARMIN);
   if(!running||g0!==gen||skipAll)return;
-  if(keys)await sayKeys(keys,txt,g0);else await say(txt);if(!skipAll&&g0===gen)await sleep(750)}
+  if(keys)await sayKeys(keys,txt,g0);else await say(txt);annEnd=Date.now()}
 /* ---- player ---- */
 var tag=document.createElement('script');tag.onerror=function(){$('st').textContent='Nu pot încărca playerul YouTube. Verifică internetul și reîncarcă pagina.'};tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
 var PL=[null,null],dk=0,rdy=0,xf=false,prepId=null;
@@ -1200,7 +1202,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='18 dec, 12:44',BUILDN=202612181502;
+var BUILD='18 dec, 12:59',BUILDN=202612181503;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
@@ -1269,7 +1271,7 @@ function tick(){
   if(!ovrDone&&ann()&&len>25&&rem<=7.5&&rem>1.2&&CP()[pi%CP().length]==='link'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
   if(xf)return; /* in plina trecere lina volumul il conduce doar rampa ei. Inainte, coborarea de sfarsit de piesa (ultimele 1,5 s) scria si ea volumul piesei care iese:
      de doua ori pe trecere acesta sarea pentru o zecime de secunda de la 5-15% la 40-70% (masurat pe 15 dec) */
-  var f=1,el=t-t0;if(el<1.2&&!cur.nofi)f=Math.min(f,Math.max(0,el/1.2));if(dE>0&&rem<1.5)f=Math.min(f,Math.max(0,rem/1.5));
+  var f=1,el=t-t0;if(el<0.5&&!cur.nofi)f=Math.min(f,Math.max(0.35,0.35+0.65*el/0.5)); /* 18 dec: piesa porneste de la 35% si e plina dupa 0,5 s (inainte: de la 0, in 1,2 s) */if(dE>0&&rem<1.5)f=Math.min(f,Math.max(0,rem/1.5));
   if(Math.abs(f-fadeVol)>.02||f===1&&fadeVol!==1){fadeVol=f;setVol(userVol()*f)}
 }
 /* Piesa oprita la incarcare in plina redare (starea 3, timpul sta pe loc): de regula YouTube isi revine singur in cateva secunde.
