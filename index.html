@@ -407,7 +407,7 @@ function active(){
   return SONGS.filter(function(s){return on[s[3][0]]&&!BAN[s[0]]&&!(DEAD[s[0]]>dc)&&(ro||s[3].indexOf('r')<0)});
 }
 /* curba de energie pe momente ale zilei: pondere 1 lent, 2 mediu, 3 rapid (peste 0 = favorizat) */
-var ENW={mor:{1:-.4,2:.05,3:.15},day:{1:-.3,2:.05,3:.1},drv:{1:-.3,2:0,3:.15},eve:{1:0,2:.08,3:-.1},nit:{1:.35,2:.08,3:-.35}};
+var ENW={mor:{1:-.15,2:.03,3:.05},day:{1:-.15,2:.08,3:0},drv:{1:-.2,2:0,3:.1},eve:{1:0,2:.08,3:-.1},nit:{1:.35,2:.08,3:-.35}};
 function enW(s){var w=ENW[dpart()];return 1+((w&&w[s[5]||2])||0)}
 var TIER={"7Ux2h2H313U":1,"E8gmARGvPlI":1,"X2LcVwRfH-w":1,"44bL90HP0Ys":1,"bXlk2q_kt3I":1,"yJ_m0lQ_k1c":1,"1qYz7rfgLWE":1,"NT8pIpzDX0g":1,"NJ6kJ7GWtv0":1,"asJ10KUdcZk":1,"2TA3IKH8Y5c":1,"AN_R4pR1hck":2,"UwY0VjJUzXQ":2,"v5ryZdpEHqM":2,"B6WnnZRSKYs":2,"uSjq7x67kzM":2,"RH-xd5bPKTA":2,"N8NcQzMQN_U":2,"94Ye-3C1FC8":2,"H-j57M4JSQ4":2,"oGoFhyVtQfE":2,"QJ5DOWPGxwg":2,"7Rv3wfwIVBc":2,"8JhBG5UyYP8":2,"0J7B0LAITtc":2,"ALoPRQFHaM4":2,"3XunIOEajvo":2,"ZWBZFnrILUA":2,"uA4STm4hx7Q":2,"sc0sSu6pwU4":2,"Mk_GmhD053E":2,"hLf0-lro8X8":2,"eXj6Z8jmxFI":2,"EihSq8oxMgM":2,"cmm1gt_2SkQ":2,"8ruKEf_R00o":2,"9UeGgZVQXhc":3,"n4oP0DhTpyQ":3,"E_hcT51Fo-8":3,"4EvZOXEoJ84":3,"XZTzai1H9DM":3,"YcEyf7z16X4":3,"BvUPVzhlax8":3,"GMAxyfK-8ZE":3,"j9jbdgZidu8":3,"FhzNmEQg0EI":3,"YfF10ow4YEo":3,"qlWp9B7hr3A":3,"z1rYmzQ8C9Q":3,"sXIQK8lcOOc":3,"i1LETTN5n9I":3,"tuTWA6SBupY":3,"cB66Xn7yvec":3,"4kH0VI8er_w":3,"RpRytoPz7mE":3,"cGlrJTH34IU":3,"cZTcQLj8BBA":3,"QbNFVSRET2c":3,"BiJ6I58hSy0":3,"xrxvHpKI9-0":3,"SRTNVzeiqUk":3,"ZYE7UJSA7k0":3,"mQZ2F9kM-ZE":3,"amk7AiEI43I":3};var NOI={"esa99b4z39A":1,"Emz2ciGhsXM":1,"jkl01OOQi8Q":1,"EJZ42cfSjwI":1,"GGcPhiigIN4":1,"oMCG-fL-uCM":1,"fNv1s5s0_6w":1,"uTOfj15ZWfU":1,"k7Z63VbCwls":1,"8tiw3ueH3EI":1,"lHm3AP0hCcg":1,"WBXncmnxmAg":1,"QKiCGSieghA":1,"rKEDGApO8D8":1,"p7BuzW42l-8":1,"0_AlWZFb6wc":1,"kfEF72232yk":1,"uczZavDvVlU":1,"HWfZfgBkPuE":1,"4IHZ6AqE-20":1,"-KDAJ7jhf8g":1,"WUHGwST0Oj4":1,"-68Y711xMGY":1,"OWl9p3oFKgg":1,"9XvXF1LrWgA":1,"ZBOoVj6IW3s":1,"M1IDhsKeAPs":1,"aMqOtlVwQYM":1,"eq-IwmQVp0Q":1,"0nDja5e1sGk":1,"fHD6fmm140I":1,"iuHIKDe-7yY":1,"TaC5U_wyvjs":1,"F70aKQZ6Rz4":1,"N2m9slmRUnQ":1,"CAI8l9sBsE0":1,"gi6iyzfjV4s":1,"ztn0-cnW-tc":1,"wubzJjI9rDE":1,"SyC2gsLhSsA":1,"9-XD-4tV2Kc":1,"o80GAVFR1VM":1,"uB1IgYpOXUo":1,"VENTqnD0dAk":1,"50tvXe48gdQ":1,"xyV34dfb8j8":1,"P4xwAGF-ing":1,"7dxF4i_8Jts":1,"zpJzNk6Le9g":1,"nPEJooq7kos":1,"i2ZpCKiA7W8":1,"xrNKF7G7DRw":1,"R7UVdnAP-40":1,"H3TnQF3hN8I":1,"0yn-B_lt48Y":1,"CEW9M1wD41o":1,"1jpyPxMsQpE":1,"cSe_NWxQZ7Y":1,"3SldDENZ_jU":1,"VCvz7uflMIU":1,"1mLGFLdsjFQ":1,"_gNbBq0wtNg":1,"NV4dgQKc4UI":1,"WyHE9gw6HdI":1,"DjepqsTjcYE":1,"RdeN65Wx5zI":1,"juo7qCQHpVo":1,"NwLS8foZ9pA":1,"-cPYGf0Cxg0":1,"eHoXLtZa4L4":1,"yw0oAtRl-6w":1,"5S3P8RNV6NI":1,"XwRVj8ICSjM":1,"EYhprxCo0w4":1,"27INql8fvt0":1};   /* piesele bifate pe 15 dec (hip hop): au intaietate pana sunt difuzate; memoria de difuzari tine 48 h, deci revin in fata cam o data la doua zile */
 var TG={1:5,2:8,3:12},TW={1:1.7,2:1.3,3:1.1},TRW={1:3.5,2:2.2,3:1.5},TREST=24;
@@ -427,21 +427,21 @@ function pickSong(c,pd){
   if(c!=='N'&&nAllow()<4){var pN=pool.filter(function(s){return s[3][0]!=='N'});if(pN.length)pool=pN} /* 16 dec: cat timp piesele non-Craciun ies treptat, ele intra doar pe locurile lor */
   if(pool.length<2)pool=all;
   pool=shuffle(pool);   // la scor egal (toate piesele nedifuzate de zile intregi au acelasi scor) decide intamplarea, nu locul din catalog: altfel piesele adaugate mai tarziu, de la coada, ajungeau rar pe post
-  var g=GAP[c]||5,RH=repH();
+  var g=GAP[c]||5;
   var scored=pool.map(function(s){
     var hrs=(now-(lastP[s[0]]||0))/36e5,ah=(now-aLast(s))/36e5;
-    var ti=TIER[s[0]],gs=Math.max(ti?TG[ti]:g,RH),gp=ti?TG[ti]:Math.max(g,TREST); /* 17 dec: nici hiturile nu revin sub pauza minima RH (cu ~320 de piese de Craciun, ~10 ore) */   // nivel de rotatie (Power/Heavy/Medium), dupa Magic FM: perioada tinta de revenire
+    var ti=TIER[s[0]],gs=ti?TG[ti]:g,gp=ti?TG[ti]:Math.max(g,TREST);   // nivel de rotatie (Power/Heavy/Medium), dupa Magic FM: perioada tinta de revenire
     var sc=Math.min(hrs,72)/gp;if(ti&&sc>0)sc*=TW[ti];if(FAV[s[0]]&&sc>0)sc*=1.4;   // favorite: ajung mai des, dar pastreaza separarile
     if(NOI[s[0]]&&!lastP[s[0]]&&sc>0)sc*=1.02;
-    if(sc>0&&lastP[s[0]]&&hrs>17&&hrs<31)sc-=100; /* 18 dec, Marian: muzica tot se repeta. Catalogul (~320) trece in ~19 ore, deci piesele reveneau zilnic cam la aceeasi ora: a doua zi la birou, jumatate erau cele de ieri de la birou. Piesa difuzata acum 17-31 de ore (aceeasi parte a zilei, ieri) nu intra; daca toata categoria locului e asa, locul se ia din alta categorie (pickSong Z) */   // piesa adaugata de curand si inca nedifuzata pe acest dispozitiv: prima la rand in grupa ei (nu sare peste curba de energie, nici peste separari)
+   // piesa adaugata de curand si inca nedifuzata pe acest dispozitiv: prima la rand in grupa ei (nu sare peste curba de energie, nici peste separari)
     if(ah<1)sc-=40;          // separare de artist, 60 min (ca in RadioDJ)
     if(hrs<gs)sc-=4;          // sub pauza minima a categoriei
     if(pd){if(pd.id[s[0]])sc-=100; if(aKeys(s).some(function(a){return pd.ar[a]}))sc-=40; if(pd.ti[TKEY[s[0]]])sc-=50;}  // deja in coada, inca nedifuzat
     return [sc,s,hrs,ah];
   });
   var ok=scored.filter(function(x){return x[0]>0});
-  // acelasi titlu, alt artist: evita sub 3 ore, dar nu bloca emisia daca nu se poate
-  var okT=ok.filter(function(x){return (now-(lastTi[TKEY[x[1][0]]]||0))/36e5>=3});
+  // acelasi titlu, alt artist: evita sub 2 ore (120 min, ca in RadioDJ), dar nu bloca emisia daca nu se poate
+  var okT=ok.filter(function(x){return (now-(lastTi[TKEY[x[1][0]]]||0))/36e5>=2});
   if(okT.length)ok=okT;
   // flux: nu insiruim piese lente. Noaptea e permis, seara maxim doua la rand, in rest niciuna dupa alta
   if(pd&&pd.e&&pd.e.length){
@@ -449,17 +449,11 @@ function pickSong(c,pd){
     var prea=(dpe==='nit')?false:(dpe==='eve'?(e1===1&&e2===1):(e1===1));
     if(prea){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE}
   }
-  /* 16 dec, post mai vesel: dimineata (6-10) nicio piesa lenta; ziua si dupa-amiaza cel mult una la 14 piese (cam o ora). Seara si noaptea ca pana acum */
-  var noSlow=(function(){var dp=dpart();if(dp!=='mor'&&dp!=='day'&&dp!=='drv')return false;
-    var lent=0,j,acc=0;for(j=q.length-1;j>=0&&(q.length-j<=13||acc<3600)&&q.length-j<=22;j--){if(q[j]){acc+=songLen(q[j]);if((q[j][5]||2)===1)lent++}} /* 17 dec: fereastra = ultima ora de muzica (cel putin 13 piese): fara vorba, 13 piese erau doar ~45 min */
-    return dp==='mor'||lent>=1})();
-  if(noSlow){var okE=ok.filter(function(x){return (x[1][5]||2)>1});if(okE.length)ok=okE;
-    else if(c!=='M'&&!pickSong.inM){pickSong.inM=1;try{var alt=pickSong('M'+mod,pd)}finally{pickSong.inM=0}if(alt&&(alt[5]||2)>1)return alt}
-    if(ok.length&&nAllow()===0){var rx=scored.filter(function(x){return (x[1][5]||2)>1&&x[2]>17&&x[2]<31&&x[0]+100>0}).sort(function(a,b){return b[0]-a[0]});if(rx.length)return rx[0][1]}} /* 18 dec, alegerea lui Marian (varianta A, de luni 21 dec): in zilele numai cu Craciun, ziua, piesele ritmate ale locului pot fi toate „de ieri la aceeasi ora”: atunci una dintre ele (cu toate celelalte separari respectate) e mai buna decat o lenta */ /* 16 dec: in categoria locului sunt doar lente (colinde, clasice): ziua ia o piesa moderna ritmata */
-  if(!ok.length&&!pickSong.inAll){pickSong.inAll=1;try{var alt2=pickSong('Z'+mod,pd)}finally{pickSong.inAll=0}if(alt2)return alt2} /* 17 dec: categoria locului s-a epuizat (toate difuzate de curand): alege din toate categoriile, nu repeta tot aceleasi hituri */
+
+
   if(!ok.length){            // categorie epuizata: ia cea mai veche, fara exceptii
     scored.sort(function(a,b){return b[0]-a[0]});
-    if(noSlow){var sv=scored.filter(function(x){return (x[1][5]||2)>1&&x[0]>-30});if(sv.length)return sv[0][1]} /* dar nu o piesa deja in coada sau abia difuzata: atunci repetarea ar fi mai rea decat o lenta */ /* 16 dec: si aici, ziua, nu o lenta in plus (cu doar piese de Craciun, categoriile se epuizeaza mai des) */
+
     return scored[0][1];
   }
   if(mod==='~'){            // metoda aleatoare, doar printre cele eligibile, cu preferinta de energie
@@ -490,9 +484,9 @@ async function offTalk(){var pv=q[qi],nx=q[qi+1];if(!pv||!nx)return;var kp=songK
   if(keys.length)await announce('LA MICROFON',txt,keys,true)}
 function nAllow(d){d=d||new Date();var m=d.getMonth(),z=d.getDate();
   if((m===11&&z>=21)||(m===0&&z<=6))return 0;if(m===11){if(z>=20)return 1;if(z>=18)return 2;if(z>=17)return 3}return 4}
-var NREP=['M','A','G','F'],nrep=0,PREP=['M','A','G'],prep=0; /* 18 dec: locurile eliberate de piesele non-Craciun nu mai merg la hituri */
+var NREP=['P','M','A','G'],nrep=0; /* 18 dec seara, Marian: inapoi la formatul RadioDJ / Magic FM */
 function slotCat(dp,i){if(offSeason())return 'N';var C=CLOCK[dp],c=C[i%16];
-  if(c[0]==='P'&&nAllow()<4){var kp=0;for(var jp=0;jp<i%16;jp++)if(C[jp][0]==='P')kp++;if(kp%2===1)return PREP[prep++%PREP.length]+c.slice(1)} /* 18 dec: cu doar piese de Craciun (~60 de hituri din ~320), un loc de hit din doua trece la clasice, moderne sau piese de anul trecut; altfel hiturile se auzeau in fiecare zi la birou */
+
   if(c!=='N')return c;
   var k=0;for(var j=0;j<i%16;j++)if(C[j]==='N')k++; /* al catelea loc N din ceas */
   return k<nAllow()?c:NREP[nrep++%NREP.length]}
@@ -1203,7 +1197,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='18 dec, 15:29',BUILDN=202612181505;
+var BUILD='18 dec, 16:26',BUILDN=202612181506;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
