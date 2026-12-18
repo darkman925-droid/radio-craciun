@@ -434,7 +434,7 @@ function pickSong(c,pd){
     var sc=Math.min(hrs,72)/gp;if(ti&&sc>0)sc*=TW[ti];if(FAV[s[0]]&&sc>0)sc*=1.4;   // favorite: ajung mai des, dar pastreaza separarile
     if(NOI[s[0]]&&!lastP[s[0]]&&sc>0)sc*=1.02;
     if(sc>0&&lastP[s[0]]&&hrs>17&&hrs<31)sc-=100; /* 18 dec, Marian: muzica tot se repeta. Catalogul (~320) trece in ~19 ore, deci piesele reveneau zilnic cam la aceeasi ora: a doua zi la birou, jumatate erau cele de ieri de la birou. Piesa difuzata acum 17-31 de ore (aceeasi parte a zilei, ieri) nu intra; daca toata categoria locului e asa, locul se ia din alta categorie (pickSong Z) */   // piesa adaugata de curand si inca nedifuzata pe acest dispozitiv: prima la rand in grupa ei (nu sare peste curba de energie, nici peste separari)
-    if(ah<0.75)sc-=40;       // separare de artist, 45 min
+    if(ah<1)sc-=40;          // separare de artist, 60 min (ca in RadioDJ)
     if(hrs<gs)sc-=4;          // sub pauza minima a categoriei
     if(pd){if(pd.id[s[0]])sc-=100; if(aKeys(s).some(function(a){return pd.ar[a]}))sc-=40; if(pd.ti[TKEY[s[0]]])sc-=50;}  // deja in coada, inca nedifuzat
     return [sc,s,hrs,ah];
@@ -935,13 +935,13 @@ function spA(){var kd=daysLeft();return cdOff(kd)?[]:SP.filter(function(x){retur
 function spM(){return SP.filter(function(x){return x.indexOf('{N}')<0})} /* celelalte mesaje de sarbatori: Mira */
 function rotWho(k){return ROT[(rotI+(k||0))%ROT.length]}
 async function turnA(dupa,g0){
-  var h=new Date().getHours(),n0=LOG.length;
+  var h=new Date().getHours(),l0=LOG[LOG.length-1]; /* jurnalul tine 1500 de randuri: lungimea nu mai creste, se compara ultimul rand */
   if(!dupa){
     var DL=dayList().filter(function(t){return dayOf(t,false)});
     var dt=(DL.length&&Math.random()<.2)?dlPick(DL):null;if(dt)await announce('RADIO CRĂCIUN',dt,TK[dt]);
     else if(Math.random()<.25){var qp=QP[part(h)]||[],qt=qp.length?pickTxt(qp):null; /* 17 dec: tot continutul creat — mesajele momentului zilei (dimineata, pranz, seara, noapte) se aud de trei ori mai des; de la 16 dec ajunsesera rare */if(qt)await announce('RADIO CRĂCIUN',qt,TK[qt])}}
   if(!running||skipAll||g0!==gen)return;
-  await linkBreak(dupa,LOG.length>n0)} /* dupa un gand sau mesajul zilei pauza nu mai e scurta: fara „Mergem înainte, fără pauză lungă” */
+  await linkBreak(dupa,LOG[LOG.length-1]!==l0)} /* dupa un gand sau mesajul zilei pauza nu mai e scurta: fara „Mergem înainte, fără pauză lungă” */
 async function turnM(){
   var h=new Date().getHours(),t;
   var DL=dayList().filter(function(x){return dayOf(x,true)});
@@ -1200,7 +1200,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='18 dec, 12:32',BUILDN=202612181501;
+var BUILD='18 dec, 12:44',BUILDN=202612181502;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
