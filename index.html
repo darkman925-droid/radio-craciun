@@ -952,7 +952,9 @@ async function turnL(){
     if(k=='news'&&(c['BULETIN DE LA POLUL NORD']||0)>=Lm.news){rgNote('buletin amânat: deja '+c['BULETIN DE LA POLUL NORD']+' în ultima oră');k=(cyc.indexOf('ad')>=0&&(c['RECLAMĂ']||0)<Lm.ad)?'ad':'dict'}}catch(e){}
   if(k=='ad'){t=pickTxt(AD);if(t)await announce('RECLAMĂ',t,TK[t])}
   else if(k=='news'){t=pickTxt(NW);if(t)await announce('BULETIN DE LA POLUL NORD',t,TK[t])}
-  else{t=pickTxt(DICT);if(t)await announce('DICȚIONARUL DE DECEMBRIE',t,TK[t])}}
+  else{if(Date.now()-lastDict<75*60e3){try{rgNote('dicționar amânat: unul în ultima oră și un sfert; Andrada spune piesa')}catch(e){}await offTalk();return} /* 18 dec: dictionarul (21 de definitii) se auzea de ~67 de ori pe zi; acum cel mult unul la 75 de minute, iar locul il ia Andrada cu titlurile, care nu se repeta */
+    t=pickTxt(DICT);if(t){lastDict=Date.now();await announce('DICȚIONARUL DE DECEMBRIE',t,TK[t])}}}
+var lastDict=0;
 async function rotTurn(dupa,g0){
   var w=rotWho();
   if(offSeason()){rotI++;if(w==='A'&&!dupa)await offTalk();return}
@@ -1194,7 +1196,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='18 dec, 00:30',BUILDN=202612180030;
+var BUILD='18 dec, 08:00',BUILDN=202612180800;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
