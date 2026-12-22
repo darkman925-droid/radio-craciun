@@ -564,8 +564,9 @@ function keepCheck(){try{
 function initAudio(){try{if(ctx&&ctx.state!=='closed'){ctx.resume();return}var C=window.AudioContext||window.webkitAudioContext;ctx=new C();ctx.resume()}catch(e){ctx=null}} /* la fiecare pornire se refoloseste acelasi context audio, nu se face altul */
 function bell(m,t,d,v){var f=440*Math.pow(2,(m-69)/12);[[f,.18,2],[f*2.76,.06,.9],[f*5.4,.025,.4]].forEach(function(x){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=x[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(x[1]*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d*x[2]+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d*x[2]+.5)})}
 var STS=[[[79,0],[84,.35],[88,.7],[91,1.1]],[[84,0],[88,.3],[84,.6],[79,1],[84,1.4]],[[76,0],[79,.4],[83,.8],[88,1.2],[91,1.6]]];
-function sting(){if(!ctx)return 600;try{ctx.resume();var t=ctx.currentTime+.05,p=STS[Math.floor(Math.random()*STS.length)],g=voxVol(.3); /* clopoteii urmeaza cursorul de volum, ca vocea; la volum 0 tac */
-  if(g>0){bell(p[0][0],t,.16,.42*g);bell(p[1][0],t+.17,.18,.38*g)}return 1050}catch(e){return 600}}
+var STING=720;
+function sting(){if(!ctx)return 300;try{ctx.resume();var t=ctx.currentTime+.05,p=STS[Math.floor(Math.random()*STS.length)],g=voxVol(.3); /* clopoteii urmeaza cursorul de volum, ca vocea; la volum 0 tac */
+  if(g>0){bell(p[0][0],t,.16,.42*g);bell(p[1][0],t+.17,.18,.38*g)}return STING}catch(e){return 300}} /* 22 dec: intoarce cat se asteapta pana la voce: clopoteii suna ~0,65 s; inainte vocea venea la 1,31 s, dupa 0,6 s de liniste */
 var vox=null,skipV=false,gen=0,vurl={},SIL='data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 /* ---- semnalul care tine deschisa legatura Bluetooth (15 dec) ----
    Prin Bluetooth, cand muzica se opreste si porneste vocea, legatura are nevoie de 1-2 secunde ca sa reporneasca si primele cuvinte se pierd:
@@ -651,10 +652,10 @@ async function sayKeys(keys,txt,g0){
     if(g0!==gen)return; /* radioul a fost oprit si repornit intre timp */
     if(!r){if(!ok){await say(txt)}return}
     ok=true;
-    var nx=keys[i+1]||'',g=260;
-    if(/^i\d+$/.test(nx))g=430;
-    else if(/^r\d+$/.test(nx))g=380;
-    else if(/^[oi]\d+$/.test(keys[i]))g=170;
+    var nx=keys[i+1]||'',cu=keys[i],g=140; /* 22 dec: pauzele dintre clipuri se adauga la linistea de la capetele lor (0,15-0,25 s): inainte 0,6-0,8 s intre bucatile aceleiasi fraze */
+    if(/^i\d+$/.test(nx))g=240;                 /* „Urmează…": propozitie noua */
+    else if(/^r\d+$/.test(nx))g=200;            /* replica de dupa „Ai ascultat…" */
+    else if(/^[oi]\d+$/.test(cu)||/^n\d+$/.test(cu)||/^(n\d+|m\d+|fix)$/.test(nx))g=30; /* in mijlocul propozitiei: „Ai ascultat" + titlu, „Este ora 8" + „fix", „Mai sunt" + „3 zile" + „până la Crăciun" */
     if(i===keys.length-1)g=0;
     if(g)await sleep(g)}}
 /* gen se schimba la fiecare pornire si oprire: o interventie inceputa intr-o emisie nu mai continua in urmatoarea
@@ -666,14 +667,19 @@ var annEnd=0; /* 18 dec: pauza de 750 ms de dupa o interventie se face doar daca
 async function announce(kind,txt,keys,nb){
   if(skipAll)return;
   var g0=gen;
-  var aw=750-(Date.now()-annEnd);if(annEnd&&aw>0){await sleep(aw);if(skipAll||g0!==gen||!running)return}
+  var aw=350-(Date.now()-annEnd),chain=!!annEnd&&aw>-400; /* 22 dec: intre doua interventii din aceeasi pauza o respiratie de 0,35 s (inainte 0,75 s si inca 0,42 s) */
+  if(chain&&aw>0){await sleep(aw);if(skipAll||g0!==gen||!running)return}
   skipV=false;logAdd(kind,txt);$('kind').textContent=kind;$('np').textContent=kind;$('art').textContent=txt;$('st').textContent='';$('bar').style.width='0';$('t1').textContent='';$('t2').textContent='';
   carOn(); /* semnalul pentru Bluetooth porneste inainte de incarcarea clipurilor: asteptarea lui se suprapune cu incarcarea (16 dec) */
   if(keys&&keys.length){try{await Promise.race([Promise.all(keys.map(function(k){return pre(k).then(function(u){vurl[k]=u})})),sleep(4000)])}catch(e){}}
   if(!running||g0!==gen||skipAll)return; /* pe drumurile care nu trec prin sfarsitul firesc al piesei (pornire, eroare, piesa taiata) semnalul pentru Bluetooth porneste abia aici */
-  if(nb||(keys&&keys.length===1&&MUS[keys[0]])){await sleep(420)}else{await sleep(sting()+260)}
+  var cmin=(keys&&keys.length&&MUS[keys[0]])?CARBED:CARMIN,plain=nb||(keys&&keys.length===1&&MUS[keys[0]]);
+  await carWait(cmin-(plain?300:STING)); /* 22 dec: daca semnalul pentru Bluetooth abia a pornit (pornirea radioului, o eroare), asteptarea lui se face INAINTEA clopoteilor;
+     inainte clopoteii sunau imediat, iar vocea venea dupa inca 1,8 s de liniste */
   if(!running||g0!==gen||skipAll)return;
-  await carWait((keys&&keys.length&&MUS[keys[0]])?CARBED:CARMIN);
+  if(plain){if(!chain)await sleep(300)}else{await sleep(sting())}
+  if(!running||g0!==gen||skipAll)return;
+  await carWait(cmin);
   if(!running||g0!==gen||skipAll)return;
   if(keys)await sayKeys(keys,txt,g0);else await say(txt);annEnd=Date.now()}
 /* ---- player ---- */
@@ -686,7 +692,7 @@ window.onYouTubeIframeAPIReady=function(){
   if(location.origin&&location.origin!='null')pv.origin=location.origin;
   function mk(id,ix){return new YT.Player(id,{width:'100%',height:'100%',playerVars:pv,events:{
     onReady:function(){rdy++;if(rdy>=1&&ix===0){player=PL[0];ready=true;$('st').textContent='Gata de pornire.'}},
-    onStateChange:function(e){if(ix===dk)onState(e)},
+    onStateChange:function(e){if(ix===dk)onState(e);else preState(e,ix)},
     onError:function(e){onErr(e,ix)}}})}
   PL[0]=mk('yt',0);PL[1]=mk('yt2',1);player=PL[0];
 };
@@ -696,8 +702,59 @@ function prepNext(){
   if(!running||xf||!$('xf')||!$('xf').checked)return;
   var n=q[qi+1];if(!n||!BP()){prepId=null;return}
   if(prepAd&&prepId===n[0])return; /* piesa e deja pregatita, cu reclama ei pe pauza */
-  prepAd=false;
+  if(prId&&prId===n[0]&&prepId===n[0])return; /* 22 dec: piesa e deja pornita din timp pe playerul al doilea: nu o luam de la capat */
+  prepAd=false;prId=null;prSt=0;prepT=Date.now();
   try{BP().mute();BP().cueVideoById(ldArgs(n));prepId=n[0]}catch(e){prepId=null}
+}
+/* ---------- 22 dec: emisie fara pauze ----------
+   (a) Cu o voce dupa fiecare piesa, pauza vorbita incepe cu LEAD secunde inainte de capatul piesei: vocea (sau clopoteii) intra peste coada ei,
+       care coboara lin sub voce (tailOut). Inainte, piesa era dusa pana la ultima zecime de secunda, oprita, si abia dupa 0,4-1,3 s de liniste
+       incepea vorba; la clipurile cu cateva secunde de liniste la sfarsit, pauza era si mai lunga.
+   (b) Piesa urmatoare era doar „pregatita" pe playerul al doilea (fara date incarcate) si pornea abia la sfarsitul vorbei, cu intarzierea retelei.
+       Acum e pornita din timp, fara sunet, si oprita la primul ei cadru (preRoll): la sfarsitul vorbei porneste pe loc, de la inceput.
+       Daca in ea incepe o reclama YouTube, reclama e tinuta pe pauza pana ii vine randul (drumul prepAd, ca la trecerea lina).
+       Orice abatere duce la drumul de pana acum; o pornire ratata dupa o asemenea pregatire o opreste pana la reincarcarea paginii (prOff). */
+var LEAD=2.4,tailIv=null,prId=null,prDeck=-1,prSt=0,prT0=0,prWant=false,prOff=false,prepT=0,prBuf=false,prAdS=false;
+function leadIn(rem,len){try{return ann()&&len>30&&!!q[qi+1]&&!rgPlain(rem)}catch(e){return false}}
+function tailStop(){if(tailIv){clearInterval(tailIv);tailIv=null}}
+function tailOut(rem){
+  tailStop();
+  var pl=player,t0=Date.now(),ms=Math.max(300,(rem-0.2)*1000);
+  var step=function(){
+    var k=Math.min(1,(Date.now()-t0)/ms);
+    try{pl.setVolume(Math.round(userVol()*0.75*(1-k)))}catch(e){} /* intai un pas mic in jos, apoi lin pana la zero; volumul urmeaza cursorul */
+    if(k>=1){tailStop();try{pl.setVolume(0);pl.pauseVideo()}catch(e){}}
+  };
+  step();tailIv=setInterval(step,80);
+}
+function preStop(){prId=null;prDeck=-1;prSt=0;prWant=false;prBuf=false;prAdS=false}
+function preRoll(){
+  try{
+    if(prOff||!running||xf||IOS||prepAd||!$('xf')||!$('xf').checked)return;
+    var n=q[qi+1],b=BP(),d=1-dk;
+    if(!n||!b||prepId!==n[0]||prId===n[0]||deckBad[d])return;
+    if(pst(b)!==5||Date.now()-prepT<1200)return; /* doar din starea „pregatit", si nu in prima secunda dupa ce am cerut pregatirea: pana raspunde playerul,
+       starea citita e inca a piesei pregatite inainte. Altfel mai incercam la masuratoarea urmatoare */
+    prId=n[0];prDeck=d;prSt=1;prBuf=false;prAdS=false;prT0=ldArgs(n).startSeconds||0;
+    b.mute();b.playVideo();
+  }catch(e){}
+}
+/* evenimentele playerului care nu e pe post: piesa pornita din timp e oprita cum incepe sa cante si dusa inapoi la primul ei cadru */
+function preState(e,ix){
+  if(!running||!prId||ix!==prDeck||ix===dk||prepId!==prId)return;
+  try{
+    if(e.data===3){if(prSt===1)prBuf=true}
+    else if(e.data===-1){if(prSt===1&&prBuf)prAdS=true} /* „nepornit" venit dupa „se incarca": asa incepe o reclama YouTube (masurat pe 13 dec); timpul ei inca nu a apucat sa inainteze */
+    else if(e.data===1){prSt=2;PL[ix].pauseVideo()}
+    else if(e.data===2&&prSt>0&&prSt<3){prSt=3;PL[ix].seekTo(prT0,true)}
+  }catch(x){}
+}
+function preTick(){
+  if(busy&&prWant)preRoll();
+  if(prId&&prSt===1&&prDeck===1-dk&&prepId===prId&&adDeck(prDeck)){ /* in piesa pornita din timp a inceput o reclama YouTube: asteapta pe pauza pana ii vine randul */
+    try{PL[prDeck].pauseVideo()}catch(e){}
+    prepAd=true;prSt=0;
+  }
 }
 function fadeOutDeck(pl,ms){
   var v0=userVol();try{v0=pl.getVolume()}catch(e){}
@@ -750,10 +807,11 @@ function voxVol(d){var v=+$('vol').value/100;return v>0?Math.min(1,v+d):0} /* vo
 function userVol(){return +$('vol').value}
 function playIndex(i){
   cancelXf(); /* o apasare in cele 3 secunde de trecere lina lasa altfel ecranul si jurnalul pe o piesa si sunetul pe alta */
+  tailStop(); /* 22 dec: coborarea cozii piesei dinainte nu mai are voie sa scrie volumul dupa ce incepe piesa noua */
   skipAll=false;
   if(i<0)i=0;
   qi=i;fill();if(!q[qi]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}
-  cur=q[qi];cur.ok=false;cur.nofi=false;cur.inst=-1;xfTried=false;rotUndo=[cur[0],lastP[cur[0]],aKeys(cur),aKeys(cur).map(function(a){return lastA[a]}),TKEY[cur[0]],lastTi[TKEY[cur[0]]]];lastP[cur[0]]=Date.now();aMark(cur,Date.now());lastTi[TKEY[cur[0]]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');try{tasteInfo()}catch(e){}
+  cur=q[qi];cur.ok=false;cur.nofi=false;cur.inst=-1;cur.roll=false;xfTried=false;rotUndo=[cur[0],lastP[cur[0]],aKeys(cur),aKeys(cur).map(function(a){return lastA[a]}),TKEY[cur[0]],lastTi[TKEY[cur[0]]]];lastP[cur[0]]=Date.now();aMark(cur,Date.now());lastTi[TKEY[cur[0]]]=Date.now();saveRot();logAdd('MUZICĂ',cur[1]+' – '+cur[2]+' ['+cur[3]+']');try{tasteInfo()}catch(e){}
   fadeVol=0;ovrDone=false;lastOk=Date.now();
   $('kind').textContent='MUZICĂ';$('np').textContent=cur[2];$('art').textContent=cur[1];$('st').textContent='Se încarcă…';$('bar').style.width='0';$('t1').textContent='0:00';$('t2').textContent=fmt(songLen(cur));trimInfo();
   try{document.title=cur[1]+' – '+cur[2]}catch(e){}
@@ -765,19 +823,34 @@ function playIndex(i){
   /* pornire directa pe playerul pregatit doar daca e gata: piesa incarcata (5), pusa pe pauza (2) sau cu reclama ei pe pauza (prepAd).
      bs=1: canta deja (nu ar mai anunta pornirea); alta stare: pregatirea nu s-a terminat (de pilda imediat dupa ora exacta, care schimba piesa urmatoare):
      in amandoua cazurile incarcam piesa obisnuit, pe playerul care a cantat pana acum */
-  var rdy=(bs!==1)&&(bs===5||bs===2||prepAd);
+  /* 22 dec: piesa pornita din timp (preRoll) care inca se incarca (3): ramanem pe playerul ei, care lucreaza deja la ea; o incarcare noua pe celalalt player
+     ar lua totul de la capat. Daca nu porneste, o prinde paznicul de 4,5 s (swArm), ca pe orice pornire directa. Daca nici n-a inceput sa se incarce (-1),
+     piesa se incarca obisnuit, pe playerul care a cantat pana acum. */
+  var roll=!!prId&&prId===cur[0]&&prDeck===1-dk;
+  var rdy=(bs!==1)&&(bs===5||bs===2||prepAd||(roll&&(bs===3||(bs===-1&&(YAD[1-dk].adv||prAdS))))); /* -1 doar daca e o reclama YouTube abia inceputa (timpul inainteaza, sau „nepornit" dupa „se incarca"): n-o abandonam */
   if($('xf')&&$('xf').checked&&prepId===cur[0]&&BP()&&rdy&&!deckBad[1-dk]&&!IOS){
     try{var old=AP();dk=1-dk;player=PL[dk];deckVis();
-      player.unMute();setVol(0);player.playVideo();fadeOutDeck(old,900);prepId=null;instant=true;hold=prepAd;cur.inst=dk; /* prepAd: reclama piesei, oprita la trecerea lina, continua de unde a ramas */
+      player.unMute();setVol(userVol());fadeVol=1;player.playVideo();fadeOutDeck(old,900);prepId=null;instant=true;hold=prepAd;cur.inst=dk;cur.roll=roll&&bs!==5; /* prepAd: reclama piesei, oprita la trecerea lina, continua de unde a ramas. 22 dec: volumul e de la inceput cel al ascultatorului (inainte: zero pana la urmatoarea masuratoare, apoi 35% si abia apoi intreg) */
       $('st').textContent='';}catch(e){instant=false;hold=false;cur.inst=-1;dk=1-dk;player=PL[dk];deckVis()}
   }
   else if(prepId===cur[0]&&BP()&&bs!==1&&bs!==-2&&!rdy&&!deckBad[1-dk]){try{rgNote('playerul pregătit nu era gata (stare '+bs+'): '+cur[1]+' – '+cur[2]+' se încarcă obișnuit')}catch(e){}}
   if(!instant){
     if(bs===1){try{BP().stopVideo()}catch(e){}prepId=null}
+    else if(prId&&prDeck===1-dk){try{PL[prDeck].stopVideo()}catch(e){}prepId=null} /* 22 dec: o piesa pornita din timp si nefolosita nu ramane sa cante fara sunet */
     if(preP&&preLd===cur[0]){ /* reclama dinaintea primei piese a asteptat sfarsitul salutului: o continuam; o noua incarcare ar aduce alta reclama */
       try{player.unMute();setVol(0);player.playVideo();hold=true}catch(e){hold=false}}
-    if(!hold){try{try{player.unMute()}catch(x){}setVol(0);player.loadVideoById(ldArgs(cur))}catch(e){$('st').textContent='Eroare player: '+e.message;return}}}
-  preLd=null;preP=false;prepAd=false;uPause=false;
+    var park=false;
+    if(!hold&&preW===2&&preLd===cur[0]&&pst(player)===2){ /* 22 dec: prima piesa asteapta oprita la primul ei cadru: porneste pe loc, fara o noua incarcare */
+      try{player.unMute();setVol(userVol());fadeVol=1;player.playVideo();park=true}catch(e){park=false}
+      if(park){var pk=cur;setTimeout(function(){ /* daca totusi nu porneste in 3 s, o incarcam ca pana acum */
+        if(!(running&&!busy&&cur===pk&&!pk.ok&&!adOn&&!uPause)||pst(player)===1)return;
+        try{rgNote('prima piesă nu a pornit din pauză: se încarcă obișnuit')}catch(e){}
+        try{player.loadVideoById(ldArgs(pk));player.unMute();setVol(userVol());fadeVol=1}catch(e){}},3000)}}
+    if(!hold&&!park){try{
+      if(preLd){try{player.unMute()}catch(x){}setVol(0);player.loadVideoById(ldArgs(cur))} /* prima piesa: cea incarcata fara sunet in timpul salutului inca ruleaza; volumul urca abia cand porneste incarcarea noua (onState) */
+      else{player.loadVideoById(ldArgs(cur));try{player.unMute()}catch(x){}setVol(userVol());fadeVol=1} /* 22 dec: piesa se aude de la primul ei sunet */
+    }catch(e){$('st').textContent='Eroare player: '+e.message;return}}}
+  preLd=null;preP=false;preW=0;prepAd=false;uPause=false;preStop();
   adReset();armLoad(cur,16000);
   if(hold){adOn=true;adSince=adLast=Date.now();try{rgNote('reclamă YouTube înainte de '+cur[1]+' – '+cur[2])}catch(e){}adWait()}else adFast(); /* reclama continuata se aude imediat */
   if(instant&&!hold)swArm(cur,dk,4500,false);
@@ -792,9 +865,9 @@ function swArm(sw,sd,ms,late){clearTimeout(swT);swT=setTimeout(function(){
   var st=pst(player);if(st===1||(st===2&&uPause))return; /* canta, sau ascultatorul a pus pauza de pe ecranul de blocare. „Pe pauza" fara ca el s-o fi cerut
      inseamna ca playerul n-a pornit: nu asteptam la nesfarsit in liniste, incarcam piesa pe celalalt player */
   if(st===3&&!late){swArm(sw,sd,4500,true);return}
-  deckBad[sd]++;try{player.stopVideo()}catch(e){}
+  deckBad[sd]++;var wasRoll=!!sw.roll;if(wasRoll)prOff=true;sw.roll=false;try{player.stopVideo()}catch(e){}
   dk=1-dk;player=PL[dk];deckVis();prepId=null;cur.inst=-1;
-  try{logAdd('EROARE','pornire întârziată (player pregătit, stare '+st+' după '+(late?'9':'4,5')+' s): '+cur[1]+' – '+cur[2])}catch(e){}
+  try{logAdd('EROARE','pornire întârziată (player pregătit, stare '+st+' după '+(late?'9':'4,5')+' s'+(wasRoll?', pornit din timp':'')+'): '+cur[1]+' – '+cur[2])}catch(e){}
   try{rgNote('playerul pregătit nu a pornit: '+cur[1]+' – '+cur[2]+' reîncărcată pe celălalt player')}catch(e){}
   try{player.unMute();setVol(0);player.loadVideoById(ldArgs(cur))}catch(e){}
   adReset();armLoad(cur,16000);adFast();setTimeout(prepNext,3000)},ms)}
@@ -1043,18 +1116,19 @@ function hourPick(H){
   return -1}
 function hourOpen(H){try{
   var j=hourPick(H),a=qi+1,s;if(j<0)return;
+  if(prId&&q[a]&&prId===q[a][0]&&prepId===prId)return; /* 22 dec: piesa de la rand e deja pornita din timp pe playerul al doilea: ordinea ramane (caz rar, la granita de o secunda a orei) */
   s=q[j];q.splice(j,1);q.splice(a,0,s);
   try{rgNote('ora '+new Date(H).getHours()+' se deschide cu '+s[1]+' – '+s[2])}catch(e){}
   try{showNext()}catch(e){}
   if(prepId!==s[0]){prepId=null;prepNext()}            /* pregatim din nou playerul al doilea; anuntul orei ii lasa timp */
 }catch(e){}}
-async function goNext(ovr){
+async function goNext(ovr,tail){ /* tail (22 dec): secundele ramase din piesa cand vocea intra peste coada ei */
   if(busy||!running)return;
   if(!q[qi+1]){try{fill()}catch(e){}
     if(!q[qi+1]){try{$('st').textContent='Nicio piesă disponibilă. Bifează cel puțin o categorie.'}catch(e){}return}} /* fara muzica de pus nu intra nici interventii (altfel, cu toate categoriile debifate, radioul vorbea in gol) */
   cancelXf();busy=true;skipAll=false;var g=gen,hold=false;
   carOn();
-  if(ROTON&&!ovr&&ann()){try{if(pst(player)===1){setVol(0);player.pauseVideo()}}catch(e){}} /* piesa taiata din mers („Taie finalul aici”) canta altfel mai departe, incet, pe sub voce */
+  if(ROTON&&!ovr&&ann()){try{if(pst(player)===1){if(tail>0.4)tailOut(tail);else{setVol(0);player.pauseVideo()}}}catch(e){}} /* piesa taiata din mers („Taie finalul aici”) canta altfel mai departe, incet, pe sub voce */
   try{
     clearTimeout(loadT);
     if(ovr){try{setVol(userVol()*.18)}catch(e){}}
@@ -1067,12 +1141,13 @@ async function goNext(ovr){
       if(full){hk.push('rc');hk=hk.concat(cdKeys())}
       if(early){try{rgNote('ora '+hh+' anunțată cu '+Math.max(1,Math.round((due[0]-d.getTime())/1000))+' s înainte de ora fixă: piesa s-a terminat chiar atunci')}catch(e){}}
       hourOpen(due[0]);
+      prWant=true;preRoll();
       await announce('ORA EXACTĂ',full?greet(hh)+'! Este ora '+hh+tm+'. Ești la Radio Crăciun. '+cdText():'Este ora '+hh+tm+'.',hk)
       if(full&&HO.length&&!skipAll&&g===gen&&Math.random()<.28){
         var pool=HO.filter(function(x){return hh>=x[1]&&hh<=x[2]}).map(function(x){return x[0]});
         if(pool.length){var hr=pickTxt(pool);if(hr)await announce('LA MICROFON',hr,TK[hr],true)}}
     }
-    if(ROTON){if(running&&g===gen&&ann()&&!skipAll)await rotTurn(!!due,g)}
+    if(ROTON){if(running&&g===gen&&ann()&&!skipAll){prWant=true;preRoll();await rotTurn(!!due,g)}}
     else while(running&&g===gen){
       var CPP=CP();var k0=CPP[pi++%CPP.length],k=k0;if(!skipAll)k=regie(k);
       if(k=='track')break;
@@ -1119,11 +1194,17 @@ function songStarted(wasAd){
 function onState(e){
   if(uPause){if(e.data===2)uPauseOk=true;else if(e.data===1&&(uPauseOk||adOn))uPause=false} /* pauza ceruta a prins (2) si apoi piesa canta iar (1), reluata din pagina: pauza nu mai e in vigoare.
      Un „canta” aflat deja pe drum cand s-a cerut pauza soseste inaintea lui 2 si nu o anuleaza */
+  if(running&&busy&&preLd&&!preP){ /* 22 dec: prima piesa e incarcata fara sunet in timpul salutului. Inainte rula asa pana la sfarsitul lui si era incarcata din nou, de la zero
+       (1-1,5 s de liniste intre salut si muzica). Acum, cum incepe sa cante, e oprita si dusa la primul ei cadru; dupa salut porneste pe loc. */
+    if(e.data===1&&preW!==2){preW=1;try{player.pauseVideo()}catch(x){}return}
+    if(e.data===2&&preW===1){preW=2;try{player.seekTo(preT0,true)}catch(x){}return}
+  }
   if(xf&&e.data===0)return;
   if(xf&&e.data===2){cancelXf();return} /* pauza pusa atingand clipul in plina trecere lina: se opreste si piesa care intra (inainte canta mai departe si prelua postul) */
   if(e.data===1||e.data===3)lastOk=Date.now();
   if(!cur||!running)return;
   if(e.data===1){var wasAd=adOn;cur.ok=true;clearTimeout(loadT);adReset();adCutN=0;
+    if(!xf&&!busy){fadeVol=1;setVol(userVol())} /* 22 dec: piesa care porneste se aude imediat la volumul ascultatorului (pe drumurile cu reincarcare volumul era lasat la zero pana aici) */
     if(wasAd)cur.nofi=true; /* dupa reclama volumul e deja cel al ascultatorului: piesa intra direct, fara cresterea de la zero (ar fi sunat ca un sughit) */
     try{songStarted(wasAd)}catch(x){}failRun=0;waitN=0;$('st').textContent='';if(!tickT)tickT=setInterval(tick,500)}
   if(e.data===0&&cur.ok)goNext(); /* un „s-a terminat" sosit inainte ca piesa noua sa porneasca e al piesei dinainte: il ignoram */
@@ -1197,7 +1278,7 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIn
 function pst(p){try{return p.getPlayerState()}catch(e){return '?'}}
 /* Versiunea paginii (se schimba la fiecare publicare) si cateva randuri tehnice puse la sfarsitul jurnalului copiat:
    din ele se vede ce versiune ruleaza pe telefon si in ce stare erau playerele, fara presupuneri. */
-var BUILD='21 dec, 08:07',BUILDN=202612210800;
+var BUILD='22 dec, 11:57',BUILDN=202612221157;
 /* A aparut o versiune mai noua? Intrebam la un minut dupa deschidere si apoi din jumatate in jumatate de ora (un fisier de cativa octeti).
    Pagina nu se reincarca singura: cat canta radioul, o reincarcare l-ar opri. Apare doar o banda sus, iar ascultatorul alege momentul. */
 var updN=0;
@@ -1213,7 +1294,7 @@ function techText(){var L=[];try{
   var r=RG.slice(-12).map(function(x){return hhmm(x[0])+' '+x[1]});
   L.push('regie: '+(r.length?r.join(' | '):'nimic'));
 }catch(e){}return L.join('\n')}
-var YAD=[{p:null,n:0,b:0,adv:false},{p:null,n:0,b:0,adv:false}],adOn=false,adSince=0,adLast=0,adCutN=0,prepAd=false,preLd=null,preP=false,adIv=null,uPause=false,uPauseT=0,uPauseOk=false;
+var YAD=[{p:null,n:0,b:0,adv:false},{p:null,n:0,b:0,adv:false}],adOn=false,adSince=0,adLast=0,adCutN=0,prepAd=false,preLd=null,preP=false,preW=0,preT0=0,adIv=null,uPause=false,uPauseT=0,uPauseOk=false;
 function adReset(){adOn=false;adSince=0;adLast=0}
 function adScan(){ /* la fiecare jumatate de secunda, pe amandoua playerele */
   for(var ix=0;ix<2;ix++){var pl=PL[ix],a=YAD[ix],s=-2,t=NaN;
@@ -1252,6 +1333,7 @@ function armLoad(mine,ms){clearTimeout(loadT);loadT=setTimeout(function(){
    dinainte (terminata). Pana cand piesa noua chiar porneste (cur.ok) nu masuram nimic: altfel „se terminase" pe loc si sarea, neauzita. */
 function tick(){
   if(running)adScan();
+  if(running)preTick();
   if(running&&busy&&preLd&&!preP&&adDeck(dk)){preP=true;try{player.pauseVideo()}catch(e){}} /* reclama dinaintea primei piese asteapta sfarsitul salutului */
   if(!running||!cur||!player||busy)return;
   if(!cur.ok){adWait();return}
@@ -1260,13 +1342,17 @@ function tick(){
   var tr=trimOf(cur[0]),t0=tr[0],dE=(tr[1]>t0+5)?tr[1]:d,len=dE-t0,rem=dE-t;
   if(dE<=t0+2)dE=0;
   if(dE>0){$('bar').style.width=Math.min(100,Math.max(0,(t-t0)/len*100))+'%';$('t1').textContent=fmt(Math.max(0,t-t0));$('t2').textContent=fmt(len)}
-  if(dE>0&&rem<=3.6&&!uPause&&pst(player)===1)carOn();else if(carIs()&&!xf&&(t-t0)>3.5&&(dE<=0||rem>5))carOff(); /* semnalul pentru Bluetooth: din timp inainte de sfarsitul piesei, oprit cand muzica urmatoare canta de cateva secunde */
+  var lead=dE>0&&!xf&&rem<=LEAD+6&&leadIn(rem,len); /* 22 dec: dupa piesa urmeaza o interventie vorbita; ea incepe peste coada piesei */
+  if(dE>0&&rem<=(lead?LEAD+3.6:3.6)&&!uPause&&pst(player)===1){carOn();if(lead){var hd=hourDue(Date.now()+Math.max(0,rem-LEAD)*1000);if(hd)hourOpen(hd[0]);preRoll()}} /* ora exacta care se va anunta la capatul piesei isi aduce
+     piesa in fata de pe acum (hourOpen nu mai face nimic a doua oara): playerul al doilea are astfel timp s-o pregateasca si s-o porneasca din timp */
+  else if(carIs()&&!xf&&(t-t0)>3.5&&(dE<=0||rem>(lead?LEAD+5:5)))carOff(); /* semnalul pentru Bluetooth: din timp inainte de sfarsitul piesei, oprit cand muzica urmatoare canta de cateva secunde */
   if(dE>0&&rem<=0.15){if(xf)return;goNext();return} /* in plina trecere lina: o lasam sa se termine */
+  if(lead&&rem<=LEAD&&!uPause&&pst(player)===1){goNext(false,rem);return} /* 22 dec: vocea intra peste ultimele secunde ale piesei */
   if(!xf&&!xfTried&&!busy&&!uPause&&pst(player)===1&&$('xf').checked&&len>30&&rem<=4.2&&rem>0.6&&q[qi+1]&&prepId===q[qi+1][0]&&rgPlain(rem)){xfade();return} /* doar cat piesa chiar canta: o pauza pusa in ultimele 4 secunde, chiar inainte de trecerea lina, lasa altfel piesa urmatoare sa porneasca singura */
   if(!ovrDone&&ann()&&len>25&&rem<=7.5&&rem>1.2&&CP()[pi%CP().length]==='link'){ovrDone=true;fadeVol=.18;setVol(userVol()*.18);goNext(true);return}
   if(xf)return; /* in plina trecere lina volumul il conduce doar rampa ei. Inainte, coborarea de sfarsit de piesa (ultimele 1,5 s) scria si ea volumul piesei care iese:
      de doua ori pe trecere acesta sarea pentru o zecime de secunda de la 5-15% la 40-70% (masurat pe 15 dec) */
-  var f=1,el=t-t0;if(el<0.5&&!cur.nofi)f=Math.min(f,Math.max(0.35,0.35+0.65*el/0.5)); /* 18 dec: piesa porneste de la 35% si e plina dupa 0,5 s (inainte: de la 0, in 1,2 s) */if(dE>0&&rem<1.5)f=Math.min(f,Math.max(0,rem/1.5));
+  var f=1;if(dE>0&&rem<1.5)f=Math.min(f,Math.max(0,rem/1.5)); /* 22 dec: fara cresterea de la pornire (35% -> 100% in trepte de jumatate de secunda): piesa intra direct la volumul ascultatorului */
   if(Math.abs(f-fadeVol)>.02||f===1&&fadeVol!==1){fadeVol=f;setVol(userVol()*f)}
 }
 /* Piesa oprita la incarcare in plina redare (starea 3, timpul sta pe loc): de regula YouTube isi revine singur in cateva secunde.
@@ -1333,8 +1419,8 @@ async function start(){
   try{showNext()}catch(e){} /* lista „Urmează” apare imediat, inca din timpul salutului */
   carOn(); /* semnalul pentru Bluetooth porneste din atingerea butonului, inaintea salutului */
   mediaKeys();lock();clearInterval(watchT);watchT=setInterval(watch,5000);if(!tickT)tickT=setInterval(tick,500); /* masuratoarea merge de la inceput, ca o reclama inaintea primei piese sa fie recunoscuta */
-  adReset();adCutN=0;prepAd=false;preP=false;preLd=null;uPause=false;deckBad=[0,0];
-  try{player.mute();setVol(0);player.loadVideoById(ldArgs(q[0]));preLd=q[0][0]}catch(e){}
+  adReset();adCutN=0;prepAd=false;preP=false;preLd=null;uPause=false;deckBad=[0,0];tailStop();preStop();
+  preW=0;try{player.mute();setVol(0);player.loadVideoById(ldArgs(q[0]));preLd=q[0][0];preT0=ldArgs(q[0]).startSeconds||0}catch(e){}
   busy=true;
   try{
     if(ann()){var d=new Date();if(offSeason())await announce('RADIO',greet(d.getHours())+'!',['g'+part(d.getHours())]);else await announce('RADIO CRĂCIUN',greet(d.getHours())+'! Bine ai venit la Radio Crăciun. '+cdText(),['g'+part(d.getHours()),'wel'].concat(cdKeys()))}
@@ -1344,7 +1430,7 @@ async function start(){
   if(running)playIndex(0);
 }
 function stop(){
-  gen++;running=false;busy=false;xf=false;prepId=null;holdOff();clearTimeout(swT);adReset();prepAd=false;preP=false;preLd=null;clearInterval(adIv);adIv=null;try{BP().stopVideo()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}clearTimeout(loadT);clearInterval(tickT);tickT=null;clearInterval(watchT);watchT=null;
+  gen++;running=false;busy=false;xf=false;prepId=null;tailStop();preStop();holdOff();clearTimeout(swT);adReset();prepAd=false;preP=false;preW=0;preLd=null;clearInterval(adIv);adIv=null;try{BP().stopVideo()}catch(e){}try{if(vox){vox.pause();vox.dispatchEvent(new Event('ended'))}}catch(e){}clearTimeout(loadT);clearInterval(tickT);tickT=null;clearInterval(watchT);watchT=null;
   try{speechSynthesis.cancel()}catch(e){}try{player.stopVideo()}catch(e){}
   try{if(wake)wake.release()}catch(e){}wake=null;keepAwake(false);
   $('go').textContent='▶ PORNEȘTE RADIOUL';$('prev').disabled=true;$('next').disabled=true;$('air').classList.remove('on');$('airt').textContent='OFF AIR';$('kind').textContent='';$('np').textContent='Oprit';$('art').textContent='';
